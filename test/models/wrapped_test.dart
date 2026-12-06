@@ -75,6 +75,15 @@ void main() {
       expect(s.monthlyAvg, closeTo(1200 / 12, 1e-9));
     });
 
+    test('monthlyAvg spans from the first charge month', () {
+      final s = stats([
+        sub(start: DateTime(2026, 10, 5)),
+      ], at: DateTime(2026, 12, 31));
+      // Charges Oct, Nov, Dec = 300 over 3 months.
+      expect(s.total, 300);
+      expect(s.monthlyAvg, 100);
+    });
+
     test('price change mid-year uses old price before', () {
       final s = stats([
         sub(
@@ -101,6 +110,22 @@ void main() {
       expect(s.subTotals.firstWhere((t) => t.sub.id == c.id).total, 200);
       expect(s.cancelled.map((x) => x.id), [c.id]);
       expect(s.savedTotal, 350);
+    });
+
+    test('cancelled before its first in-year charge still counts as saved', () {
+      final c = sub(
+        amount: 1200,
+        start: DateTime(2025, 2, 10),
+        frequency: Frequency.yearly,
+        status: SubStatus.cancelled,
+        cancelledAt: DateTime(2026, 1, 20),
+      );
+      final s = stats([c, sub()]);
+      expect(s.cancelled.map((x) => x.id), [c.id]);
+      expect(s.savedTotal, 1200);
+      expect(s.subCount, 1);
+      expect(s.total, 1200);
+      expect(s.subTotals.any((t) => t.sub.id == c.id), isFalse);
     });
 
     test('shared cost uses your share', () {

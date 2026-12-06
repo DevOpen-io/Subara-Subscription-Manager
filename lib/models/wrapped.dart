@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'billing.dart';
 import 'money.dart';
 import 'settings_view_model.dart';
@@ -142,6 +144,14 @@ WrappedStats? buildWrapped(
       total += v;
       monthTotals[d.month - 1] += v;
     }
+
+    // Cancelled this year, even before its first charge of the year.
+    final at = s.cancelledAt;
+    if (s.status == SubStatus.cancelled && at != null && at.year == year) {
+      cancelled.add(s);
+      final saved = convert(s, s.savedSinceCancel(to), s.currency);
+      if (saved != null) savedTotal += saved;
+    }
     if (total <= 0) continue;
 
     subTotals.add(WrappedSubTotal(sub: s, total: total));
@@ -156,13 +166,6 @@ WrappedStats? buildWrapped(
       if (a != null && b != null && b > a) {
         priceHikes.add(WrappedPriceHike(sub: s, at: c.at, from: a, to: b));
       }
-    }
-
-    final at = s.cancelledAt;
-    if (s.status == SubStatus.cancelled && at != null && at.year == year) {
-      cancelled.add(s);
-      final saved = convert(s, s.savedSinceCancel(to), s.currency);
-      if (saved != null) savedTotal += saved;
     }
   }
 
@@ -180,6 +183,7 @@ WrappedStats? buildWrapped(
       ),
   ]..sort((a, b) => b.total.compareTo(a.total));
 
+  final firstMonth = monthTotals.indexWhere((m) => m > 0) + 1;
   var peak = 0;
   for (var i = 1; i < 12; i++) {
     if (monthTotals[i] > monthTotals[peak]) peak = i;
@@ -189,7 +193,7 @@ WrappedStats? buildWrapped(
     year: year,
     total: total,
     subCount: subTotals.length,
-    monthlyAvg: total / to.month,
+    monthlyAvg: total / max(1, to.month - firstMonth + 1),
     topSub: subTotals.first,
     subTotals: subTotals,
     categories: categories,
