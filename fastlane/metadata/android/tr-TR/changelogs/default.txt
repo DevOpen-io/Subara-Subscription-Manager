@@ -1,8 +1,8 @@
 Subara'daki yenilikler:
 
-• Tüm aboneliklerinizi tek bir yerde takip edin ve yönetin
-• Etkileşimli harcama grafikleri ile görsel analizler
-• Yaklaşan ödemeler için takvim görünümü
-• Ödeme günü öncesi akıllı bildirimler
-• Karanlık mod, özel temalar ve para birimi ayarları
-• İngilizce ve Türkçe dil desteği
+• Subara Wrapped: abonelik yılın, paylaşmaya hazır
+• Yeni kedi logo ve seçilebilir uygulama simgeleri (Ayarlar → Uygulama simgesi)
+• Hatırlatıcıları ertele, manuel ödemeleri bildirimden ödendi olarak işaretle
+• Paylaşılan abonelikler, aylık bütçe, uygulama kilidi
+• Arama, filtreler, iptal edilenler için arşiv
+• CSV ve takvim dışa aktarma
