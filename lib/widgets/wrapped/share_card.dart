@@ -1,4 +1,22 @@
-part of 'wrapped_slides.dart';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../models/sub_slice.dart';
+import '../../models/wrapped.dart';
+import '../../utils/app_theme.dart';
+import 'src/scaffold.dart';
+import 'wrapped_art.dart';
+
+/// Hairlines and empty tracks on the dark surface.
+const _track = Color(0xFF2E2829);
 
 const kAppStoreUrl = 'https://apps.apple.com/app/id6777425387';
 const kPlayStoreUrl =
@@ -79,7 +97,7 @@ class ShareSlide extends HookWidget {
 
     return Stack(
       children: [
-        const Positioned.fill(child: _Blobs(pair: WrappedPair.coral, seed: 2)),
+        const Positioned.fill(child: Blobs(pair: WrappedPair.coral, seed: 2)),
         Positioned.fill(
           child: MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
@@ -299,13 +317,13 @@ class ShareCard extends StatelessWidget {
                           left: _CardStat(
                             label: 'wrapped.card_total'.tr(),
                             child: _CardValue(
-                              _money(context, stats.total, symbol),
+                              money(context, stats.total, symbol),
                             ),
                           ),
                           right: _CardStat(
                             label: 'wrapped.card_monthly'.tr(),
                             child: _CardValue(
-                              _money(context, stats.monthlyAvg, symbol),
+                              money(context, stats.monthlyAvg, symbol),
                             ),
                           ),
                         ),
@@ -361,7 +379,7 @@ class _LogoCollage extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: _LogoTile(
+                child: LogoTile(
                   sub: subs[i],
                   size: i == 0 ? _tile : _tile * 0.8,
                 ),
