@@ -711,36 +711,47 @@ class _WrappedBanner extends StatelessWidget {
           child: Stack(
             children: [
               const Positioned.fill(child: _WrappedBannerArt()),
-              // Text on the left, art on the right: the shapes never sit
-              // under the title.
+              // Compact strip: text on the left, CTA on the right.
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 112, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+                child: Row(
                   children: [
-                    Text(
-                      'wrapped.banner_title'.tr(args: ['$year']),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: kWrappedSurface,
-                        fontSize: 30,
-                        height: 1.02,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -1.2,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'wrapped.banner_title'.tr(args: ['$year']),
+                              maxLines: 1,
+                              style: const TextStyle(
+                                color: kWrappedSurface,
+                                fontSize: 22,
+                                height: 1.05,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.8,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'wrapped.banner_subtitle'.tr(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: kWrappedSurface,
+                              fontSize: 13,
+                              height: 1.2,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'wrapped.banner_subtitle'.tr(),
-                      style: const TextStyle(
-                        color: kWrappedSurface,
-                        fontSize: 14,
-                        height: 1.25,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
+                    const SizedBox(width: 12),
                     _WrappedCta(label: 'wrapped.banner_cta'.tr()),
                   ],
                 ),
@@ -753,9 +764,8 @@ class _WrappedBanner extends StatelessWidget {
   }
 }
 
-/// Edge art for the banner, all on the right: a spiky violet burst, an
-/// outline flower, a squiggle and a checker patch kept clear of the rounded
-/// corner. Static.
+/// Edge art for the compact banner: a spiky violet burst peeking from the
+/// top-right corner behind the CTA and a small checker patch. Static.
 class _WrappedBannerArt extends StatelessWidget {
   const _WrappedBannerArt();
 
@@ -764,41 +774,26 @@ class _WrappedBannerArt extends StatelessWidget {
     return const Stack(
       children: [
         Positioned(
-          right: -34,
-          top: -28,
+          right: -26,
+          top: -34,
           child: Burst(
             color: kWrappedViolet,
-            size: 132,
+            size: 96,
             points: 16,
             depth: 0.34,
-            child: Burst(color: kWrappedLime, size: 52, points: 10, depth: 0.3),
+            child: Burst(color: kWrappedLime, size: 36, points: 10, depth: 0.3),
           ),
         ),
         Positioned(
-          right: 52,
-          bottom: -34,
+          right: 118,
+          bottom: -22,
           child: Burst(
             color: kWrappedLime,
-            size: 96,
+            size: 54,
             points: 7,
             depth: 0.45,
             outline: true,
           ),
-        ),
-        Positioned(
-          right: 18,
-          bottom: 52,
-          child: Squiggle(
-            color: kWrappedSurface,
-            size: Size(58, 20),
-            stroke: 3,
-            waves: 2,
-          ),
-        ),
-        Positioned(
-          right: 20,
-          bottom: 18,
-          child: CheckerBlock(columns: 3, rows: 2, cell: 10),
         ),
       ],
     );
