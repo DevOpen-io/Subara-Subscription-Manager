@@ -41,3 +41,9 @@ class AppIconService {
 
 @Riverpod(keepAlive: true)
 AppIconService appIconService(Ref ref) => const AppIconService();
+
+/// The launcher icon in use, read from the platform (the source of truth).
+/// Invalidate after [AppIconService.setIcon].
+@riverpod
+Future<AppIconVariant> currentAppIcon(Ref ref) =>
+    ref.watch(appIconServiceProvider).currentIcon();

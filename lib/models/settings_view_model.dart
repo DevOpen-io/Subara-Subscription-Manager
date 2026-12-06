@@ -41,9 +41,6 @@ abstract class SettingsViewModel with _$SettingsViewModel {
 
     /// User-added categories, after the built-in ones.
     @StringListConverter() @Default(<String>[]) List<String> customCategories,
-
-    /// Chosen launcher icon id (see `appIconVariants`); null = default.
-    String? appIcon,
   }) = _SettingsViewModel;
 
   factory SettingsViewModel.fromJson(Map<String, dynamic> json) =>

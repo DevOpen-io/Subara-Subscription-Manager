@@ -37,11 +37,18 @@ import UserNotifications
           result(FlutterError(code: "INVALID_ICON", message: "icon id required", details: nil))
           return
         }
+        guard UIApplication.shared.supportsAlternateIcons else {
+          result(FlutterError(code: "UNSUPPORTED", message: "alternate icons not supported", details: nil))
+          return
+        }
         UIApplication.shared.setAlternateIconName(id == "default" ? nil : prefix + id) { error in
-          if let error = error {
-            result(FlutterError(code: "SET_ICON_FAILED", message: error.localizedDescription, details: nil))
-          } else {
-            result(nil)
+          // The completion handler may run off the main thread.
+          DispatchQueue.main.async {
+            if let error = error {
+              result(FlutterError(code: "SET_ICON_FAILED", message: error.localizedDescription, details: nil))
+            } else {
+              result(nil)
+            }
           }
         }
       default:

@@ -35,7 +35,7 @@ void main() {
   test('setIcon sends the variant id', () async {
     const service = AppIconService();
     await service.setIcon(
-      const AppIconVariant('midnight', AppIconSection.colours),
+      const AppIconVariant('midnight', AppIconSection.colors),
     );
 
     expect(calls.single.method, 'set');

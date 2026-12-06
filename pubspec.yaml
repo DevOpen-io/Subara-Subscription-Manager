@@ -73,9 +73,9 @@ dev_dependencies:
 flutter_icons:
   android: true
   ios: true
-  image_path: "assets/App_Logo.png"
+  image_path: "tool/app_icons/App_Logo_1024.png"
   adaptive_icon_background: "#492856"
-  adaptive_icon_foreground: "assets/App_Logo_foreground.png"
+  adaptive_icon_foreground: "tool/app_icons/App_Logo_foreground.png"
 
 # The following section is specific to Flutter packages.
 flutter:

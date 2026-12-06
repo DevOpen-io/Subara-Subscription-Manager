@@ -78,7 +78,9 @@ class SettingsScreen extends HookConsumerWidget {
               ),
               _SettingsTile(
                 title: 'app_icon.title'.tr(),
-                subtitle: appIconById(settings.appIcon).labelKey.tr(),
+                subtitle:
+                    ref.watch(currentAppIconProvider).value?.labelKey.tr() ??
+                    '',
                 onTap: () => _showAppIconSheet(context),
               ),
             ],

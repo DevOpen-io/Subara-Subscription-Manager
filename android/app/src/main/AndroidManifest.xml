@@ -9,7 +9,7 @@
     <!-- Exact reminder times, only if the user allows it in Settings. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <application android:label="Subara" android:name="${applicationName}" android:icon="@mipmap/ic_launcher" android:enableOnBackInvokedCallback="true">
-        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop" android:taskAffinity="" android:theme="@style/LaunchTheme" android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" android:hardwareAccelerated="true" android:windowSoftInputMode="adjustResize">
+        <activity android:name=".MainActivityImpl" android:exported="true" android:launchMode="singleTop" android:taskAffinity="" android:theme="@style/LaunchTheme" android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" android:hardwareAccelerated="true" android:windowSoftInputMode="adjustResize">
             <!-- Specifies an Android theme to apply to this Activity as soon as
                  the Android process has started. This theme is visible to the user
                  while the Flutter UI initializes. After that, this theme continues
@@ -17,17 +17,17 @@
             <meta-data android:name="io.flutter.embedding.android.NormalTheme" android:resource="@style/NormalTheme"/>
         </activity>
         <!-- Selectable launcher icons. The LAUNCHER filter lives on the aliases
-             (exactly one enabled at a time, toggled by MainActivity); the
-             activity itself is always the target. Generated block, see
+             (exactly one enabled at a time, toggled by MainActivityImpl); the
+             activity itself is always the target. The default alias keeps the
+             historical name .MainActivity so existing shortcuts survive. Generated block, see
              tool/app_icons/generate.py. -->
         <!-- app-icon-aliases:start -->
         <activity-alias
-            android:name=".AppIcon_default"
-            android:targetActivity=".MainActivity"
+            android:name=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="true"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="Subara">
+            android:icon="@mipmap/ic_launcher">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -35,11 +35,10 @@
         </activity-alias>
         <activity-alias
             android:name=".AppIcon_midnight"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_alt_midnight"
-            android:label="Subara">
+            android:icon="@mipmap/ic_alt_midnight">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -47,11 +46,10 @@
         </activity-alias>
         <activity-alias
             android:name=".AppIcon_charcoal"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_alt_charcoal"
-            android:label="Subara">
+            android:icon="@mipmap/ic_alt_charcoal">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -59,11 +57,10 @@
         </activity-alias>
         <activity-alias
             android:name=".AppIcon_forest"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_alt_forest"
-            android:label="Subara">
+            android:icon="@mipmap/ic_alt_forest">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -71,11 +68,10 @@
         </activity-alias>
         <activity-alias
             android:name=".AppIcon_lilac"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_alt_lilac"
-            android:label="Subara">
+            android:icon="@mipmap/ic_alt_lilac">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -83,11 +79,10 @@
         </activity-alias>
         <activity-alias
             android:name=".AppIcon_dots"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_alt_dots"
-            android:label="Subara">
+            android:icon="@mipmap/ic_alt_dots">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -95,11 +90,10 @@
         </activity-alias>
         <activity-alias
             android:name=".AppIcon_stripes"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_alt_stripes"
-            android:label="Subara">
+            android:icon="@mipmap/ic_alt_stripes">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -107,11 +101,10 @@
         </activity-alias>
         <activity-alias
             android:name=".AppIcon_checker"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_alt_checker"
-            android:label="Subara">
+            android:icon="@mipmap/ic_alt_checker">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -119,11 +112,10 @@
         </activity-alias>
         <activity-alias
             android:name=".AppIcon_crimson"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_alt_crimson"
-            android:label="Subara">
+            android:icon="@mipmap/ic_alt_crimson">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -131,11 +123,10 @@
         </activity-alias>
         <activity-alias
             android:name=".AppIcon_dusk"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_alt_dusk"
-            android:label="Subara">
+            android:icon="@mipmap/ic_alt_dusk">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -143,11 +134,10 @@
         </activity-alias>
         <activity-alias
             android:name=".AppIcon_neon"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_alt_neon"
-            android:label="Subara">
+            android:icon="@mipmap/ic_alt_neon">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -155,23 +145,10 @@
         </activity-alias>
         <activity-alias
             android:name=".AppIcon_ocean"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_alt_ocean"
-            android:label="Subara">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
-            android:name=".AppIcon_glitch"
-            android:targetActivity=".MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_alt_glitch"
-            android:label="Subara">
+            android:icon="@mipmap/ic_alt_ocean">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -179,16 +156,16 @@
         </activity-alias>
         <activity-alias
             android:name=".AppIcon_sunshine"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainActivityImpl"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_alt_sunshine"
-            android:label="Subara">
+            android:icon="@mipmap/ic_alt_sunshine">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity-alias>        <!-- app-icon-aliases:end -->
+        </activity-alias>
+        <!-- app-icon-aliases:end -->
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data android:name="flutterEmbedding" android:value="2"/>

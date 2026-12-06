@@ -5,7 +5,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../models/app_icon.dart';
 import '../models/app_icon_variants.dart';
-import '../providers/settings_controller.dart';
 import '../services/app_icon_service.dart';
 
 /// Bottom sheet content: the icons grouped by section, one grid per section.
@@ -16,9 +15,8 @@ class AppIconPicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedId = appIconById(
-      ref.watch(settingsControllerProvider.select((s) => s.value?.appIcon)),
-    ).id;
+    // The platform is the source of truth for the icon in use.
+    final selectedId = ref.watch(currentAppIconProvider).value?.id;
     final theme = Theme.of(context);
     final slivers = <Widget>[
       SliverToBoxAdapter(
@@ -93,26 +91,43 @@ class AppIconPicker extends ConsumerWidget {
   }
 }
 
-class AppIconTile extends ConsumerWidget {
+class AppIconTile extends ConsumerStatefulWidget {
   const AppIconTile({super.key, required this.variant, required this.selected});
 
   final AppIconVariant variant;
   final bool selected;
 
-  Future<void> _select(BuildContext context, WidgetRef ref) async {
-    if (selected) return;
+  @override
+  ConsumerState<AppIconTile> createState() => _AppIconTileState();
+}
+
+class _AppIconTileState extends ConsumerState<AppIconTile> {
+  bool _busy = false;
+
+  AppIconVariant get variant => widget.variant;
+  bool get selected => widget.selected;
+
+  Future<void> _select() async {
+    if (_busy || selected) return;
+    _busy = true;
+    // Grab everything needed after the await: this tile (or the sheet) may
+    // be gone by then.
     final messenger = ScaffoldMessenger.maybeOf(context);
     final errorText = 'app_icon.error'.tr();
+    final service = ref.read(appIconServiceProvider);
+    final container = ProviderScope.containerOf(context);
     try {
-      await ref.read(appIconServiceProvider).setIcon(variant);
-      ref.read(settingsControllerProvider.notifier).setAppIcon(variant.id);
+      await service.setIcon(variant);
+      container.invalidate(currentAppIconProvider);
     } on PlatformException {
       messenger?.showSnackBar(SnackBar(content: Text(errorText)));
+    } finally {
+      _busy = false;
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
@@ -121,7 +136,7 @@ class AppIconTile extends ConsumerWidget {
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => _select(context, ref),
+        onTap: _select,
         child: Padding(
           padding: const EdgeInsets.all(6),
           child: Column(

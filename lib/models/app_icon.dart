@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 /// Picker groups, in display order. A group without icons is hidden.
-enum AppIconSection { colours, textures, inspired, fun }
+enum AppIconSection { colors, textures, bold, fun }
 
 /// One selectable app icon. The list lives in `app_icon_variants.dart`,
 /// generated from `tool/app_icons/icons.json` (see `tool/app_icons/generate.py`

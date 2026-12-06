@@ -371,9 +371,7 @@
 	},
 	"app_icon": {
 		"title": "Uygulama simgesi",
-		"colours": "Renkler",
 		"textures": "Dokular",
-		"inspired": "İlham",
 		"fun": "Eğlenceli",
 		"error": "Uygulama simgesi değiştirilemedi",
 		"hint": "Cihazın simgeyi güncellemesi biraz sürebilir.",
@@ -390,8 +388,9 @@
 			"dusk": "Alacakaranlık",
 			"neon": "Neon Ritim",
 			"ocean": "Okyanus Mavisi",
-			"glitch": "Glitch",
 			"sunshine": "Güneş Işığı"
-		}
+		},
+		"colors": "Renkler",
+		"bold": "Canlı"
 	}
 }

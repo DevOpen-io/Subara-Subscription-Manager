@@ -3,18 +3,17 @@
 import 'app_icon.dart';
 
 const appIconVariants = <AppIconVariant>[
-  AppIconVariant('default', AppIconSection.colours),
-  AppIconVariant('midnight', AppIconSection.colours),
-  AppIconVariant('charcoal', AppIconSection.colours),
-  AppIconVariant('forest', AppIconSection.colours),
-  AppIconVariant('lilac', AppIconSection.colours),
+  AppIconVariant('default', AppIconSection.colors),
+  AppIconVariant('midnight', AppIconSection.colors),
+  AppIconVariant('charcoal', AppIconSection.colors),
+  AppIconVariant('forest', AppIconSection.colors),
+  AppIconVariant('lilac', AppIconSection.colors),
   AppIconVariant('dots', AppIconSection.textures),
   AppIconVariant('stripes', AppIconSection.textures),
   AppIconVariant('checker', AppIconSection.textures),
-  AppIconVariant('crimson', AppIconSection.inspired),
-  AppIconVariant('dusk', AppIconSection.inspired),
-  AppIconVariant('neon', AppIconSection.inspired),
-  AppIconVariant('ocean', AppIconSection.inspired),
-  AppIconVariant('glitch', AppIconSection.inspired),
-  AppIconVariant('sunshine', AppIconSection.inspired),
+  AppIconVariant('crimson', AppIconSection.bold),
+  AppIconVariant('dusk', AppIconSection.bold),
+  AppIconVariant('neon', AppIconSection.bold),
+  AppIconVariant('ocean', AppIconSection.bold),
+  AppIconVariant('sunshine', AppIconSection.bold),
 ];

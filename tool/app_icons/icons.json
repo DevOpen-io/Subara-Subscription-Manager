@@ -1,18 +1,18 @@
 {
+  "_warning": "NEVER remove or rename an id that has shipped: it is the Android alias / iOS alternate icon name stored on devices. See tool/app_icons/generate.py.",
   "icons": [
-    {"id": "default", "section": "colours", "source": "assets/App_Logo.png"},
-    {"id": "midnight", "section": "colours"},
-    {"id": "charcoal", "section": "colours"},
-    {"id": "forest", "section": "colours"},
-    {"id": "lilac", "section": "colours"},
+    {"id": "default", "section": "colors"},
+    {"id": "midnight", "section": "colors"},
+    {"id": "charcoal", "section": "colors"},
+    {"id": "forest", "section": "colors"},
+    {"id": "lilac", "section": "colors"},
     {"id": "dots", "section": "textures"},
     {"id": "stripes", "section": "textures"},
     {"id": "checker", "section": "textures"},
-    {"id": "crimson", "section": "inspired"},
-    {"id": "dusk", "section": "inspired"},
-    {"id": "neon", "section": "inspired"},
-    {"id": "ocean", "section": "inspired"},
-    {"id": "glitch", "section": "inspired"},
-    {"id": "sunshine", "section": "inspired"}
+    {"id": "crimson", "section": "bold"},
+    {"id": "dusk", "section": "bold"},
+    {"id": "neon", "section": "bold"},
+    {"id": "ocean", "section": "bold"},
+    {"id": "sunshine", "section": "bold"}
   ]
 }

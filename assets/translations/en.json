@@ -371,9 +371,7 @@
 	},
 	"app_icon": {
 		"title": "App icon",
-		"colours": "Colours",
 		"textures": "Textures",
-		"inspired": "Inspired",
 		"fun": "Fun",
 		"error": "Could not change the app icon",
 		"hint": "Your device may take a moment to update the icon.",
@@ -390,8 +388,9 @@
 			"dusk": "Dusk Pop",
 			"neon": "Neon Groove",
 			"ocean": "Ocean Blue",
-			"glitch": "Glitch",
 			"sunshine": "Sunshine"
-		}
+		},
+		"colors": "Colors",
+		"bold": "Bold"
 	}
 }

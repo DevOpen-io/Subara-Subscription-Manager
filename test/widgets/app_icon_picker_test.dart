@@ -21,25 +21,27 @@ class _FakeSettings extends SettingsController {
 class _FakeService extends AppIconService {
   _FakeService({this.fail = false});
   bool fail;
+  String current = 'default';
   final set = <String>[];
 
   @override
   Future<void> setIcon(AppIconVariant variant) async {
     if (fail) throw PlatformException(code: 'SET_ICON_FAILED');
     set.add(variant.id);
+    current = variant.id;
   }
+
+  @override
+  Future<AppIconVariant> currentIcon() async => appIconById(current);
 }
 
 const _variants = [
-  AppIconVariant('default', AppIconSection.colours),
-  AppIconVariant('midnight', AppIconSection.colours),
+  AppIconVariant('default', AppIconSection.colors),
+  AppIconVariant('midnight', AppIconSection.colors),
   AppIconVariant('dots', AppIconSection.textures),
 ];
 
-Future<ProviderContainer> _pump(
-  WidgetTester tester,
-  _FakeService service,
-) async {
+Future<void> _pump(WidgetTester tester, _FakeService service) async {
   final container = ProviderContainer(
     overrides: [
       settingsControllerProvider.overrideWith(_FakeSettings.new),
@@ -75,7 +77,6 @@ Future<ProviderContainer> _pump(
     await tester.pump();
   }
   await tester.pumpAndSettle();
-  return container;
 }
 
 void main() {
@@ -89,11 +90,10 @@ void main() {
     tester,
   ) async {
     final service = _FakeService(fail: true);
-    final container = await _pump(tester, service);
-    String? stored() =>
-        container.read(settingsControllerProvider).value!.appIcon;
+    await _pump(tester, service);
+    String stored() => service.current;
 
-    expect(find.text('Colours'), findsOneWidget);
+    expect(find.text('Colors'), findsOneWidget);
     expect(find.text('Textures'), findsOneWidget);
     expect(find.text('Fun'), findsNothing); // empty section is hidden
     expect(find.byIcon(Icons.check), findsOneWidget); // default selected
@@ -104,7 +104,7 @@ void main() {
     // A platform failure keeps the old selection.
     await tester.tap(find.text('Dots'));
     await tester.pumpAndSettle();
-    expect(stored(), isNull);
+    expect(stored(), 'default');
 
     service.fail = false;
     await tester.tap(find.text('Midnight'));

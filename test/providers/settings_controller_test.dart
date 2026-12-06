@@ -144,36 +144,13 @@ void main() {
     });
   });
 
-  test('app icon choice is stored, the default as null', () async {
-    final container = ProviderContainer(
-      overrides: [
-        settingsStorageProvider.overrideWith(
-          (ref) => Storage<String, String>.inMemory(),
-        ),
-        notificationServiceProvider.overrideWithValue(
-          FakeNotificationService(),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
-    await container.read(settingsControllerProvider.future);
-    final controller = container.read(settingsControllerProvider.notifier);
-    String? icon() => container.read(settingsControllerProvider).value!.appIcon;
-
-    expect(icon(), isNull);
-    controller.setAppIcon('midnight');
-    expect(icon(), 'midnight');
-    controller.setAppIcon('default');
-    expect(icon(), isNull);
-  });
-
-  test('settings saved before the app icon existed still decode', () {
-    final s = SettingsViewModel.fromJson({'theme': 'light', 'currency': 'usd'});
-    expect(s.appIcon, isNull);
-    expect(
-      SettingsViewModel.fromJson({...s.toJson(), 'appIcon': 'dots'}).appIcon,
-      'dots',
-    );
+  test('settings stored by a build that kept the app icon still decode', () {
+    final s = SettingsViewModel.fromJson({
+      'theme': 'light',
+      'currency': 'usd',
+      'appIcon': 'dots',
+    });
+    expect(s.currency, Currency.usd);
   });
 
   group('custom categories', () {
