@@ -176,6 +176,17 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
+        <activity-alias
+            android:name=".AppIcon_melting"
+            android:targetActivity=".MainActivityImpl"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_alt_melting">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
         <!-- app-icon-aliases:end -->
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

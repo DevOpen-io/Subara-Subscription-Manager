@@ -17,4 +17,5 @@ const appIconVariants = <AppIconVariant>[
   AppIconVariant('ocean', AppIconSection.bold),
   AppIconVariant('sunshine', AppIconSection.bold),
   AppIconVariant('disco', AppIconSection.fun),
+  AppIconVariant('melting', AppIconSection.fun),
 ];
