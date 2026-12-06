@@ -785,8 +785,8 @@ class _WrappedBannerArt extends StatelessWidget {
           ),
         ),
         Positioned(
-          right: 118,
-          bottom: -22,
+          right: 64,
+          bottom: -30,
           child: Burst(
             color: kWrappedLime,
             size: 54,
