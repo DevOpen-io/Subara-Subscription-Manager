@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0+76] - 2026-12-06
+
+* **Feat:** Subara Wrapped: a year in review of your subscription spending (Dec 1 – Jan 31). Story slides for total spend, top subscriptions, top category, priciest month, new subscriptions, price hikes, cancellations and savings, and your subscription personality, ending with a shareable image. Amounts on the image are hidden unless you turn them on.
+* **Feat:** New cat logo, and a choice of app icons (Settings → Appearance → App icon): colours, textures, bold colours and fun versions (Disco, Melting).
+* **Build:** Android launches through an activity alias (`.MainActivity`, now pointing at `MainActivityImpl`) so the app icon can change; existing home-screen shortcuts keep working.
 * **Feat:** "Paid" button on due-today and overdue reminders of manually paid subscriptions; it opens the app and marks that payment.
 * **Feat:** Exact reminder time (Android): an optional setting that lets reminders fire at the chosen minute instead of up to an hour late.
 * **Fix:** Turning off "Renews automatically" no longer shows earlier payments as unpaid; charges before that day count as paid.

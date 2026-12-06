@@ -1,8 +1,8 @@
 What's new in Subara:
 
-• Track and manage all your subscriptions in one place
-• Visual analytics with interactive spending charts
-• Calendar view for upcoming payments
-• Smart notifications before payment due dates
-• Dark mode, custom themes, and currency settings
-• Available in English and Turkish
+• Subara Wrapped: your year in subscriptions, ready to share
+• New cat logo, plus app icons to choose from (Settings → App icon)
+• Snooze reminders, mark manual payments as paid from the notification
+• Shared subscriptions, monthly budget, app lock
+• Search, filters, archive for cancelled subscriptions
+• CSV and calendar export
