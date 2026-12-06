@@ -144,6 +144,15 @@ void main() {
     });
   });
 
+  test('settings stored by a build that kept the app icon still decode', () {
+    final s = SettingsViewModel.fromJson({
+      'theme': 'light',
+      'currency': 'usd',
+      'appIcon': 'dots',
+    });
+    expect(s.currency, Currency.usd);
+  });
+
   group('custom categories', () {
     Future<ProviderContainer> loaded() async {
       final container = ProviderContainer(

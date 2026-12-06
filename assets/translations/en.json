@@ -368,5 +368,31 @@
 		"apple_pay": "Apple Pay",
 		"google_pay": "Google Pay",
 		"bank_transfer": "Bank transfer"
+	},
+	"app_icon": {
+		"title": "App icon",
+		"textures": "Textures",
+		"fun": "Fun",
+		"error": "Could not change the app icon",
+		"hint": "Your device may take a moment to update the icon.",
+		"names": {
+			"default": "Violet",
+			"midnight": "Midnight",
+			"charcoal": "Charcoal",
+			"forest": "Forest",
+			"lilac": "Lilac",
+			"dots": "Dots",
+			"stripes": "Stripes",
+			"checker": "Checker",
+			"crimson": "Crimson Night",
+			"dusk": "Dusk Pop",
+			"neon": "Neon Groove",
+			"ocean": "Ocean Blue",
+			"sunshine": "Sunshine",
+			"disco": "Disco",
+			"melting": "Melting"
+		},
+		"colors": "Colors",
+		"bold": "Bold"
 	}
 }

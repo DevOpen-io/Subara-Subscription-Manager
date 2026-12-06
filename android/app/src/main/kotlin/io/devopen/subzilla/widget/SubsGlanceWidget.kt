@@ -14,7 +14,7 @@ import androidx.glance.layout.*
 import androidx.glance.text.*
 import androidx.glance.unit.ColorProvider
 import android.appwidget.AppWidgetManager
-import io.devopen.subzilla.MainActivity
+import io.devopen.subzilla.MainActivityImpl
 import java.time.LocalDate
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
@@ -133,7 +133,7 @@ private fun MonthlySpendContent(data: WidgetData?) {
         .fillMaxSize()
         .background(GlanceTheme.colors.background)
         .padding(16.dp)
-        .clickable(actionStartActivity<MainActivity>())
+        .clickable(actionStartActivity<MainActivityImpl>())
 
     if (data == null || data.subs.isEmpty()) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
@@ -201,7 +201,7 @@ private fun NextDueContent(data: WidgetData?, sorted: List<Triple<WidgetSub, Loc
         .fillMaxSize()
         .background(GlanceTheme.colors.background)
         .padding(16.dp)
-        .clickable(actionStartActivity<MainActivity>())
+        .clickable(actionStartActivity<MainActivityImpl>())
 
     if (sorted.isNullOrEmpty()) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
@@ -284,7 +284,7 @@ private fun UpcomingContent(data: WidgetData?, sorted: List<Pair<WidgetSub, Loca
         .fillMaxSize()
         .background(GlanceTheme.colors.background)
         .padding(16.dp)
-        .clickable(actionStartActivity<MainActivity>())
+        .clickable(actionStartActivity<MainActivityImpl>())
 
     if (sorted.isNullOrEmpty()) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
