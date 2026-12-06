@@ -107,12 +107,13 @@ List<PlannedReminder> planReminders(
       final end = sub.trialEndDate;
       if (end == null) continue;
       final endAt = fireOn(end);
-      final endsToday = _sameDay(end, now);
-      if (onDay && (endAt.isAfter(now) || endsToday) && allowed(endAt)) {
+      // A passed time is skipped, not moved to "now": the plan is rebuilt on
+      // every launch and edit, so it would fire again each time.
+      if (onDay && endAt.isAfter(now) && allowed(endAt)) {
         drafts.add((
           sub: sub,
           kind: ReminderKind.trialEndsToday,
-          at: endAt.isAfter(now) ? endAt : now.add(const Duration(seconds: 5)),
+          at: endAt,
           repeat: null,
           daysBefore: 0,
           markPaidCharge: null,
@@ -217,7 +218,10 @@ List<DateTime> _upcomingCharges(
   var charge = sub.nextChargeDate(now);
   while (charges.length < count) {
     if (ok(charge)) charges.add(charge);
-    charge = sub.nextChargeDate(charge.add(const Duration(days: 1)));
+    // Calendar day, not +24h: on a DST fall-back day that stays on the date.
+    charge = sub.nextChargeDate(
+      DateTime(charge.year, charge.month, charge.day + 1),
+    );
   }
   return charges;
 }
@@ -291,6 +295,3 @@ DateTime _osNextMatch(DateTime now, DateTime at, DateTimeComponents repeat) {
   }
   return next;
 }
-
-bool _sameDay(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;

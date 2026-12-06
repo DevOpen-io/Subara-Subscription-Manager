@@ -160,7 +160,10 @@ void main() {
     ]);
   });
 
-  test('trial ending today after noon still notifies shortly', () {
+  // The plan is rebuilt on every launch and edit; a "fire in a few seconds"
+  // reminder would re-fire each time, so a passed reminder time is skipped
+  // (same as a charge due today after noon).
+  test('trial ending today after the reminder time is not re-notified', () {
     final late = DateTime(2026, 11, 20, 15);
     final plan = planReminders([
       _sub(
@@ -169,10 +172,7 @@ void main() {
         trialEnd: DateTime(2026, 11, 20),
       ),
     ], late);
-    expect(
-      _only(plan, ReminderKind.trialEndsToday).at,
-      late.add(const Duration(seconds: 5)),
-    );
+    expect(_all(plan, ReminderKind.trialEndsToday), isEmpty);
   });
 
   test('caps the plan to the soonest reminders with unique ids', () {
@@ -376,5 +376,28 @@ void main() {
       expect(due.at, DateTime(2026, 11, 25, 12));
       expect(due.repeat, DateTimeComponents.dayOfMonthAndTime);
     });
+  });
+
+  // Fall-back DST day is 25h long: midnight + 24h stays on the same date.
+  // Only bites when the test runs in such a zone, e.g.
+  // TZ=America/New_York (ends 2026-11-01) or TZ=Europe/Berlin (2026-10-25).
+  group('DST fall-back day', () {
+    for (final day in [DateTime(2026, 11), DateTime(2026, 10, 25)]) {
+      test(
+        '${day.month}/${day.day}: steps past a charge whose reminder passed',
+        () {
+          final at = DateTime(day.year, day.month, day.day, 13);
+          final plan = planReminders([
+            _sub(day, mode: ReminderMode.dayBefore),
+          ], at);
+          final soon = _all(plan, ReminderKind.dueSoon);
+          expect(soon, isNotEmpty);
+          expect(soon.first.at.isAfter(at), isTrue);
+          final dates = {for (final r in soon) r.at};
+          expect(dates.length, soon.length, reason: 'no duplicate dates');
+        },
+        timeout: const Timeout(Duration(seconds: 10)),
+      );
+    }
   });
 }
