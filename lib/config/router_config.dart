@@ -9,6 +9,7 @@ import '../screens/home_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/sub_detail_screen.dart';
+import '../screens/wrapped_screen.dart';
 
 part 'router_config.g.dart';
 
@@ -18,7 +19,8 @@ enum Routes {
   intro,
   settings,
   calendar,
-  subscription;
+  subscription,
+  wrapped;
 
   String get name => toString().replaceAll('Routes.', '');
   String get route => '/$name';
@@ -82,6 +84,10 @@ GoRouter goRouter(Ref ref) {
         path: Routes.subscription.route,
         builder: (context, state) =>
             SubDetailScreen(id: state.extra! as String),
+      ),
+      GoRoute(
+        path: Routes.wrapped.route,
+        builder: (context, state) => const WrappedScreen(),
       ),
     ],
   );

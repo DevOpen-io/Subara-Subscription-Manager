@@ -41,6 +41,9 @@ abstract class SettingsViewModel with _$SettingsViewModel {
 
     /// User-added categories, after the built-in ones.
     @StringListConverter() @Default(<String>[]) List<String> customCategories,
+
+    /// Last Wrapped year auto-opened.
+    int? wrappedSeenYear,
   }) = _SettingsViewModel;
 
   factory SettingsViewModel.fromJson(Map<String, dynamic> json) =>
