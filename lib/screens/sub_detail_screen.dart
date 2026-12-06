@@ -800,83 +800,89 @@ void _showManageUrlInput(
   String? current,
   ValueChanged<String?> onSelected,
 ) {
-  final controller = TextEditingController(text: current ?? '');
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     builder: (ctx) {
       String? error;
-      return StatefulBuilder(
-        builder: (ctx, setState) {
-          void save() {
-            final text = controller.text.trim();
-            if (text.isEmpty) {
-              Navigator.of(ctx).pop();
-              onSelected(null);
-              return;
-            }
-            final url = normalizeManageUrl(text);
-            if (url == null) {
-              setState(() => error = 'detail.manage_invalid'.tr());
-              return;
-            }
-            Navigator.of(ctx).pop();
-            onSelected(url);
-          }
+      // The controller lives as long as the sheet's widget: disposing it when
+      // the route pops would break the closing animation's rebuilds.
+      return HookBuilder(
+        builder: (ctx) {
+          final controller = useTextEditingController(text: current ?? '');
+          return StatefulBuilder(
+            builder: (ctx, setState) {
+              void save() {
+                final text = controller.text.trim();
+                if (text.isEmpty) {
+                  Navigator.of(ctx).pop();
+                  onSelected(null);
+                  return;
+                }
+                final url = normalizeManageUrl(text);
+                if (url == null) {
+                  setState(() => error = 'detail.manage_invalid'.tr());
+                  return;
+                }
+                Navigator.of(ctx).pop();
+                onSelected(url);
+              }
 
-          return Padding(
-            padding: EdgeInsets.only(
-              left: 24,
-              right: 24,
-              top: 24,
-              bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'detail.manage_link'.tr(),
-                  style: Theme.of(ctx).textTheme.titleMedium,
+              return Padding(
+                padding: EdgeInsets.only(
+                  left: 24,
+                  right: 24,
+                  top: 24,
+                  bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
                 ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: controller,
-                  autofocus: true,
-                  keyboardType: TextInputType.url,
-                  autocorrect: false,
-                  decoration: InputDecoration(
-                    hintText: 'detail.manage_hint'.tr(),
-                    errorText: error,
-                    border: const OutlineInputBorder(),
-                  ),
-                  onSubmitted: (_) => save(),
-                ),
-                const SizedBox(height: 8),
-                Row(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (current != null)
-                      TextButton(
-                        onPressed: () {
-                          Navigator.of(ctx).pop();
-                          onSelected(null);
-                        },
-                        child: Text('detail.manage_remove'.tr()),
+                    Text(
+                      'detail.manage_link'.tr(),
+                      style: Theme.of(ctx).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: controller,
+                      autofocus: true,
+                      keyboardType: TextInputType.url,
+                      autocorrect: false,
+                      decoration: InputDecoration(
+                        hintText: 'detail.manage_hint'.tr(),
+                        errorText: error,
+                        border: const OutlineInputBorder(),
                       ),
-                    const Spacer(),
-                    FilledButton(
-                      onPressed: save,
-                      child: Text('common.save'.tr()),
+                      onSubmitted: (_) => save(),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        if (current != null)
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(ctx).pop();
+                              onSelected(null);
+                            },
+                            child: Text('detail.manage_remove'.tr()),
+                          ),
+                        const Spacer(),
+                        FilledButton(
+                          onPressed: save,
+                          child: Text('common.save'.tr()),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
+              );
+            },
           );
         },
       );
     },
-  ).whenComplete(controller.dispose);
+  );
 }
 
 /// Picks the billing currency; a foreign one without a rate asks for it
@@ -1062,86 +1068,90 @@ void _showPaymentInput(
   SubSlice draft,
   void Function(SubSlice) onUpdate,
 ) {
-  final method = TextEditingController(text: draft.paymentMethod ?? '');
-  final card = TextEditingController(text: draft.cardLastFour ?? '');
   String? clean(String v) => v.trim().isEmpty ? null : v.trim();
-  void save(BuildContext ctx) {
-    Navigator.of(ctx).pop();
-    onUpdate(
-      draft.copyWith(
-        paymentMethod: clean(method.text),
-        cardLastFour: clean(card.text),
-      ),
-    );
-  }
 
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    builder: (ctx) {
-      return Padding(
-        padding: EdgeInsets.only(
-          left: 24,
-          right: 24,
-          top: 24,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'detail.payment_method'.tr(),
-              style: Theme.of(ctx).textTheme.titleMedium,
+    // Controllers live as long as the sheet's widget (see _showManageUrlInput).
+    builder: (_) => HookBuilder(
+      builder: (ctx) {
+        final method = useTextEditingController(
+          text: draft.paymentMethod ?? '',
+        );
+        final card = useTextEditingController(text: draft.cardLastFour ?? '');
+        void save(BuildContext ctx) {
+          Navigator.of(ctx).pop();
+          onUpdate(
+            draft.copyWith(
+              paymentMethod: clean(method.text),
+              cardLastFour: clean(card.text),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: method,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: 'detail.payment_method_hint'.tr(),
-                border: const OutlineInputBorder(),
+          );
+        }
+
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 24,
+            right: 24,
+            top: 24,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'detail.payment_method'.tr(),
+                style: Theme.of(ctx).textTheme.titleMedium,
               ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final key in _paymentSuggestionKeys)
-                  ActionChip(
-                    label: Text('payment_methods.$key'.tr()),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => method.text = 'payment_methods.$key'.tr(),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: card,
-              keyboardType: TextInputType.number,
-              maxLength: 4,
-              decoration: InputDecoration(
-                labelText: 'detail.card_hint'.tr(),
-                hintText: '1234',
-                prefixText: '•••• ',
-                border: const OutlineInputBorder(),
+              const SizedBox(height: 16),
+              TextField(
+                controller: method,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  hintText: 'detail.payment_method_hint'.tr(),
+                  border: const OutlineInputBorder(),
+                ),
               ),
-              onSubmitted: (_) => save(ctx),
-            ),
-            const SizedBox(height: 8),
-            FilledButton(
-              onPressed: () => save(ctx),
-              child: Text('common.save'.tr()),
-            ),
-          ],
-        ),
-      );
-    },
-  ).whenComplete(() {
-    method.dispose();
-    card.dispose();
-  });
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final key in _paymentSuggestionKeys)
+                    ActionChip(
+                      label: Text('payment_methods.$key'.tr()),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () =>
+                          method.text = 'payment_methods.$key'.tr(),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: card,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                decoration: InputDecoration(
+                  labelText: 'detail.card_hint'.tr(),
+                  hintText: '1234',
+                  prefixText: '•••• ',
+                  border: const OutlineInputBorder(),
+                ),
+                onSubmitted: (_) => save(ctx),
+              ),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: () => save(ctx),
+                child: Text('common.save'.tr()),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
 }
 
 void _showNoteInput(
@@ -1149,50 +1159,54 @@ void _showNoteInput(
   String? current,
   ValueChanged<String?> onSelected,
 ) {
-  final controller = TextEditingController(text: current ?? '');
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    builder: (ctx) {
-      return Padding(
-        padding: EdgeInsets.only(
-          left: 24,
-          right: 24,
-          top: 24,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'detail.note'.tr(),
-              style: Theme.of(ctx).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: controller,
-              autofocus: true,
-              maxLines: 4,
-              decoration: InputDecoration(
-                hintText: 'detail.note_hint'.tr(),
-                border: const OutlineInputBorder(),
+    // The controller lives as long as the sheet's widget (see
+    // _showManageUrlInput).
+    builder: (_) => HookBuilder(
+      builder: (ctx) {
+        final controller = useTextEditingController(text: current ?? '');
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 24,
+            right: 24,
+            top: 24,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'detail.note'.tr(),
+                style: Theme.of(ctx).textTheme.titleMedium,
               ),
-            ),
-            const SizedBox(height: 8),
-            FilledButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                final trimmed = controller.text.trim();
-                onSelected(trimmed.isEmpty ? null : trimmed);
-              },
-              child: Text('common.save'.tr()),
-            ),
-          ],
-        ),
-      );
-    },
-  ).whenComplete(controller.dispose);
+              const SizedBox(height: 16),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  hintText: 'detail.note_hint'.tr(),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  final trimmed = controller.text.trim();
+                  onSelected(trimmed.isEmpty ? null : trimmed);
+                },
+                child: Text('common.save'.tr()),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -1253,7 +1267,7 @@ class SubDetailScreen extends HookConsumerWidget {
       final parsed = double.tryParse(
         amountController.text.replaceAll(',', '.'),
       );
-      if (parsed == null || parsed < 0) return;
+      if (parsed == null || !parsed.isFinite || parsed < 0) return;
       saveUpdate(draft.value.copyWith(amount: parsed));
     }
 
@@ -1958,11 +1972,17 @@ class _DetailRow extends StatelessWidget {
         child: Row(
           children: [
             Text(label, style: theme.textTheme.bodyMedium),
-            const Spacer(),
-            Text(
-              value,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            const SizedBox(width: 16),
+            // User text (note, payment method, link) can be any length.
+            Expanded(
+              child: Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
             if (hasChevron) ...[

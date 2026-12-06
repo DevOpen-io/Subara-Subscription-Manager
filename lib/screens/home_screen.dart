@@ -10,14 +10,17 @@ import '../models/billing.dart';
 import '../models/money.dart';
 import '../models/settings_view_model.dart';
 import '../models/sub_slice.dart';
+import '../providers/app_lock.dart';
 import '../providers/settings_controller.dart';
 import '../providers/subs_controller.dart';
+import '../providers/wrapped_provider.dart';
 import '../utils/billing_labels.dart';
 import '../utils/sub_filter.dart';
 import '../widgets/add_subs_dialog.dart';
 import '../widgets/brand_logo.dart';
 import '../widgets/status_picker.dart';
 import '../widgets/sub_zilla_app_bar.dart';
+import '../widgets/wrapped/wrapped_art.dart';
 
 class HomeScreen extends HookConsumerWidget {
   const HomeScreen({super.key});
@@ -30,6 +33,30 @@ class HomeScreen extends HookConsumerWidget {
     final showYearly = useState(false);
     final filter = useState(const SubFilter());
     final searchOpen = useState(false);
+
+    // Open Wrapped once per season, never over the lock screen or onboarding.
+    final wrappedYear = ref.watch(
+      wrappedStatsProvider.select((stats) => stats?.year),
+    );
+    final locked = ref.watch(appLockProvider);
+    final settings = settingsAsync.value;
+    final shouldAutoOpen =
+        wrappedYear != null &&
+        settings != null &&
+        !(settings.isFirstTime ?? false) &&
+        // The lock starts asynchronously, so it can't be known to be open yet.
+        !settings.appLock &&
+        settings.wrappedSeenYear != wrappedYear &&
+        !locked;
+    final autoOpened = useRef(false);
+    useEffect(() {
+      if (!shouldAutoOpen || autoOpened.value) return null;
+      autoOpened.value = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) context.push(Routes.wrapped.route);
+      });
+      return null;
+    }, [shouldAutoOpen]);
 
     return Scaffold(
       extendBody: true,
@@ -132,6 +159,10 @@ class HomeScreen extends HookConsumerWidget {
       bottom: false,
       child: Column(
         children: [
+          if (ref.watch(wrappedStatsProvider) case final stats?) ...[
+            _WrappedBanner(year: stats.year),
+            const SizedBox(height: 8),
+          ],
           // Summary Card
           _SummaryCard(
             total: showYearly ? total * 12 : total,
@@ -654,6 +685,143 @@ class _MissingRatesNote extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Entry to the year-in-review story: a loud poster card in Wrapped's
+/// colours (the rest of the app stays calm).
+class _WrappedBanner extends StatelessWidget {
+  const _WrappedBanner({required this.year});
+
+  final int year;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Material(
+        key: const Key('wrapped-banner'),
+        color: kWrappedCoral,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(Routes.wrapped.route),
+          child: Stack(
+            children: [
+              const Positioned.fill(child: _WrappedBannerArt()),
+              // Compact strip: text on the left, CTA on the right.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'wrapped.banner_title'.tr(args: ['$year']),
+                              maxLines: 1,
+                              style: const TextStyle(
+                                color: kWrappedSurface,
+                                fontSize: 22,
+                                height: 1.05,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.8,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'wrapped.banner_subtitle'.tr(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: kWrappedSurface,
+                              fontSize: 13,
+                              height: 1.2,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    _WrappedCta(label: 'wrapped.banner_cta'.tr()),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Edge art for the compact banner: a spiky violet burst peeking from the
+/// top-right corner behind the CTA and a small checker patch. Static.
+class _WrappedBannerArt extends StatelessWidget {
+  const _WrappedBannerArt();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Stack(
+      children: [
+        Positioned(
+          right: -26,
+          top: -34,
+          child: Burst(
+            color: kWrappedViolet,
+            size: 96,
+            points: 16,
+            depth: 0.34,
+            child: Burst(color: kWrappedLime, size: 36, points: 10, depth: 0.3),
+          ),
+        ),
+        Positioned(
+          right: 64,
+          bottom: -30,
+          child: Burst(
+            color: kWrappedLime,
+            size: 54,
+            points: 7,
+            depth: 0.45,
+            outline: true,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _WrappedCta extends StatelessWidget {
+  const _WrappedCta({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const ShapeDecoration(
+        color: kWrappedSurface,
+        shape: StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: kWrappedInk,
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ),
     );
   }

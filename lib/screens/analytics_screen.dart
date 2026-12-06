@@ -1,19 +1,23 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../config/router_config.dart';
 import '../models/billing.dart';
 import '../models/money.dart';
 import '../models/settings_view_model.dart';
 import '../models/sub_slice.dart';
 import '../providers/settings_controller.dart';
 import '../providers/subs_controller.dart';
+import '../providers/wrapped_provider.dart';
 import '../utils/app_theme.dart';
 import '../utils/payment_methods.dart';
 import '../widgets/bar_chart.dart';
 import '../widgets/pie_chart.dart';
 import '../widgets/sub_zilla_app_bar.dart';
+import '../widgets/wrapped/wrapped_art.dart';
 
 enum _Period { month, quarter, year }
 
@@ -48,13 +52,22 @@ class AnalyticsScreen extends HookConsumerWidget {
     final settingsAsync = ref.watch(settingsControllerProvider);
     final period = useState(_Period.month);
     final chartMode = useState(_ChartMode.price);
+    final wrappedYear = ref.watch(
+      wrappedStatsProvider.select((stats) => stats?.year),
+    );
 
     return Scaffold(
       appBar: const SubaraAppBar(),
       body: slicesAsync.when(
         data: (slices) => settingsAsync.when(
-          data: (settings) =>
-              _buildBody(slices, settings, context, period, chartMode),
+          data: (settings) => _buildBody(
+            slices,
+            settings,
+            context,
+            period,
+            chartMode,
+            wrappedYear,
+          ),
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (err, stack) =>
               Center(child: Text('common.error_generic'.tr())),
@@ -71,6 +84,7 @@ class AnalyticsScreen extends HookConsumerWidget {
     BuildContext context,
     ValueNotifier<_Period> period,
     ValueNotifier<_ChartMode> chartMode,
+    int? wrappedYear,
   ) {
     if (slices.isEmpty) {
       return Center(child: Text('analytics.no_data'.tr()));
@@ -120,6 +134,10 @@ class AnalyticsScreen extends HookConsumerWidget {
               onSelectionChanged: (s) => period.value = s.first,
             ),
             const SizedBox(height: 20),
+            if (wrappedYear != null) ...[
+              _WrappedTile(year: wrappedYear),
+              const SizedBox(height: 12),
+            ],
             _SummaryCard(
               total: total,
               count: sorted.length,
@@ -233,6 +251,89 @@ class AnalyticsScreen extends HookConsumerWidget {
                   rank: index + 1,
                 );
               },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact Wrapped entry, in the home banner's poster style.
+class _WrappedTile extends StatelessWidget {
+  const _WrappedTile({required this.year});
+
+  final int year;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      key: const Key('wrapped-tile'),
+      color: kWrappedCoral,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(Routes.wrapped.route),
+        child: Stack(
+          children: [
+            // Flush with the top edge, clear of the rounded corner.
+            const Positioned(
+              right: 28,
+              top: 0,
+              child: CheckerBlock(columns: 4, rows: 1, cell: 8),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+              child: Row(
+                children: [
+                  const Burst(
+                    color: kWrappedViolet,
+                    size: 48,
+                    depth: 0.3,
+                    child: Icon(
+                      Icons.auto_awesome,
+                      size: 20,
+                      color: kWrappedLime,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'wrapped.banner_title'.tr(args: ['$year']),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: kWrappedSurface,
+                        fontSize: 18,
+                        height: 1.1,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.4,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  DecoratedBox(
+                    decoration: const ShapeDecoration(
+                      color: kWrappedSurface,
+                      shape: StadiumBorder(),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        'wrapped.banner_cta'.tr(),
+                        style: const TextStyle(
+                          color: kWrappedInk,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

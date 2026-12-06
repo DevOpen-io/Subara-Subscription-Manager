@@ -394,5 +394,83 @@
 		},
 		"colors": "Renkler",
 		"bold": "Canlı"
+	},
+	"wrapped": {
+		"intro_title": "{} abonelik özetin",
+		"tap_hint": "Devam etmek için dokun",
+		"total": {
+			"one": "{} harcadın, {} aboneliğe.",
+			"other": "{} harcadın, {} farklı aboneliğe."
+		},
+		"total_lead": "Bu yıl harcadığın",
+		"total_subs": {
+			"one": "{} abonelik için",
+			"other": "{} farklı abonelik için"
+		},
+		"monthly_avg": "Ayda ortalama {}",
+		"missing_rates": "{} hariç: kur girilmemiş",
+		"this_year": "Bu yıl {}",
+		"top_sub": "En büyük payı {} aldı",
+		"top_category": "{} kategorisi bütçenin {} kadarını götürdü",
+		"peak_month": "En pahalı ayın: {}",
+		"peak_month_amount": "O ay {}",
+		"new_subs": {
+			"one": "Bu yıl {} yeni abonelik ekledin",
+			"other": "Bu yıl {} yeni abonelik ekledin"
+		},
+		"price_hikes": {
+			"one": "{} aboneliğine zam geldi",
+			"other": "{} aboneliğine zam geldi"
+		},
+		"cut_count": {
+			"one": "{} aboneliği",
+			"other": "{} aboneliği"
+		},
+		"cut_saved": "{} bıraktın, {} cebinde kaldı",
+		"cut_only": "{} bıraktın",
+		"persona_label": "Abonelik karakterin",
+		"persona": {
+			"minimalist": {
+				"title": "Minimalist",
+				"tagline": "Sadece ihtiyacın olan, fazlası yok. Cüzdanın teşekkür ediyor."
+			},
+			"collector": {
+				"title": "Koleksiyoncu",
+				"tagline": "Hepsi varken neden birini seçesin?"
+			},
+			"streamer": {
+				"title": "Yayın Tutkunu",
+				"tagline": "Hep bir şey çalıyor ya da oynuyor. Sessizlik sana göre değil."
+			},
+			"gamer": {
+				"title": "Oyuncu",
+				"tagline": "Bir maç daha, sonra yatarım. Herhalde."
+			},
+			"worker": {
+				"title": "Çalışkan Arı",
+				"tagline": "Aboneliklerin mesaiye senden önce başlıyor."
+			},
+			"balanced": {
+				"title": "Dengeli",
+				"tagline": "Her şeyden biraz, hiçbirinden fazla değil."
+			}
+		},
+		"banner_title": "{} Özetin",
+		"banner_cta": "Hadi bakalım",
+		"share": "Paylaş",
+		"show_amounts": "Tutarları göster",
+		"share_failed": "Görsel oluşturulamadı. Tekrar dene.",
+		"share_text": "Abonelik yılım, Subara ile hazırlandı\nApp Store: {}\nGoogle Play: {}",
+		"top_subs_title": "En çok harcadıkların",
+		"top_sub_share": "Yılın %{} kadarı",
+		"saved_label": "Cebinde kalan",
+		"card_top_subs": "En çok harcadıkların",
+		"card_top_categories": "Öne çıkan kategoriler",
+		"card_persona": "Karakter",
+		"card_subs_count": "Abonelik",
+		"card_total": "Toplam harcama",
+		"card_monthly": "Aylık ortalama",
+		"card_store": "Subara, App Store ve Google Play'de",
+		"banner_subtitle": "Yılın aboneliklerine dal"
 	}
 }

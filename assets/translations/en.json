@@ -394,5 +394,83 @@
 		},
 		"colors": "Colors",
 		"bold": "Bold"
+	},
+	"wrapped": {
+		"intro_title": "Your {} in subscriptions",
+		"tap_hint": "Tap to continue",
+		"total": {
+			"one": "You spent {} on {} subscription",
+			"other": "You spent {} on {} subscriptions"
+		},
+		"total_lead": "You spent",
+		"total_subs": {
+			"one": "on {} subscription",
+			"other": "on {} subscriptions"
+		},
+		"monthly_avg": "That's {} a month on average",
+		"missing_rates": "Leaves out {}: no exchange rate set",
+		"this_year": "{} this year",
+		"top_sub": "{} took the biggest bite",
+		"top_category": "{} ate {} of your budget",
+		"peak_month": "{} was your priciest month",
+		"peak_month_amount": "{} that month",
+		"new_subs": {
+			"one": "You picked up {} new subscription",
+			"other": "You picked up {} new subscriptions"
+		},
+		"price_hikes": {
+			"one": "{} subscription got pricier",
+			"other": "{} subscriptions got pricier"
+		},
+		"cut_count": {
+			"one": "{} subscription",
+			"other": "{} subscriptions"
+		},
+		"cut_saved": "You cut {} and saved {}",
+		"cut_only": "You cut {}",
+		"persona_label": "Your subscription personality",
+		"persona": {
+			"minimalist": {
+				"title": "The Minimalist",
+				"tagline": "Only what you need, nothing on autopilot. Your wallet says thanks."
+			},
+			"collector": {
+				"title": "The Collector",
+				"tagline": "Why pick one when you can have them all?"
+			},
+			"streamer": {
+				"title": "The Streamer",
+				"tagline": "There's always something playing. Silence isn't your thing."
+			},
+			"gamer": {
+				"title": "The Player",
+				"tagline": "One more match, then bed. Probably."
+			},
+			"worker": {
+				"title": "The Builder",
+				"tagline": "Your subscriptions clock in before you do."
+			},
+			"balanced": {
+				"title": "The All-Rounder",
+				"tagline": "A little of everything, too much of nothing."
+			}
+		},
+		"banner_title": "Your {} Wrapped",
+		"banner_cta": "Let's go",
+		"share": "Share",
+		"show_amounts": "Show amounts",
+		"share_failed": "Couldn't create the image. Try again.",
+		"share_text": "My year in subscriptions, made with Subara\nApp Store: {}\nGoogle Play: {}",
+		"top_subs_title": "Your top subscriptions",
+		"top_sub_share": "{}% of your year",
+		"saved_label": "Back in your pocket",
+		"card_top_subs": "Top subscriptions",
+		"card_top_categories": "Top categories",
+		"card_persona": "Personality",
+		"card_subs_count": "Subscriptions",
+		"card_total": "Total spent",
+		"card_monthly": "Monthly average",
+		"card_store": "Get Subara on App Store & Google Play",
+		"banner_subtitle": "Dive into your year in subscriptions"
 	}
 }

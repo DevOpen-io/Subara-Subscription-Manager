@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/money.dart';
 import '../providers/settings_controller.dart';
 import '../providers/subs_controller.dart';
+import '../providers/wrapped_provider.dart';
 import '../services/live_activity_service.dart';
 import '../utils/update_service.dart';
 
@@ -19,13 +20,27 @@ class AppStartup extends ConsumerStatefulWidget {
   ConsumerState<AppStartup> createState() => _AppStartupState();
 }
 
-class _AppStartupState extends ConsumerState<AppStartup> {
+class _AppStartupState extends ConsumerState<AppStartup>
+    with WidgetsBindingObserver {
   bool _liveActivityStarted = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     unawaited(UpdateService.instance.checkAndUpdate());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The Wrapped season/year depends on the date; refresh it after a long pause.
+    if (state == AppLifecycleState.resumed) ref.invalidate(clockNowProvider);
   }
 
   @override

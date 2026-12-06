@@ -188,7 +188,7 @@ class _PopularSubTile extends HookWidget {
 
     final parsed =
         double.tryParse(amountCtrl.text.trim().replaceAll(',', '.')) ?? 0.0;
-    final hasAmount = parsed > 0;
+    final hasAmount = parsed.isFinite && parsed > 0;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),

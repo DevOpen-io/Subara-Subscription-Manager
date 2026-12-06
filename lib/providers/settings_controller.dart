@@ -130,6 +130,10 @@ class SettingsController extends _$SettingsController {
     state = AsyncData(state.value!.copyWith(appLock: enabled));
   }
 
+  void markWrappedSeen(int year) {
+    state = AsyncData(state.value!.copyWith(wrappedSeenYear: year));
+  }
+
   void _refreshWidget(SettingsViewModel settings) {
     final subs = ref.read(subsControllerProvider).value ?? [];
     unawaited(

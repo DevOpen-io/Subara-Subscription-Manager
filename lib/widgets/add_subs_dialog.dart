@@ -520,7 +520,9 @@ class AddSubsSheet extends HookConsumerWidget {
                                           final d = double.tryParse(
                                             (v ?? '').replaceAll(',', '.'),
                                           );
-                                          if (d == null || d < 0) {
+                                          if (d == null ||
+                                              !d.isFinite ||
+                                              d < 0) {
                                             return 'dialogs.invalid_number'
                                                 .tr();
                                           }

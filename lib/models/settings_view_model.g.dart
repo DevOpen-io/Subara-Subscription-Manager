@@ -30,6 +30,7 @@ _SettingsViewModel _$SettingsViewModelFromJson(Map<String, dynamic> json) =>
       customCategories: json['customCategories'] == null
           ? const <String>[]
           : const StringListConverter().fromJson(json['customCategories']),
+      wrappedSeenYear: (json['wrappedSeenYear'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$SettingsViewModelToJson(
@@ -53,6 +54,7 @@ Map<String, dynamic> _$SettingsViewModelToJson(
   'customCategories': const StringListConverter().toJson(
     instance.customCategories,
   ),
+  'wrappedSeenYear': instance.wrappedSeenYear,
 };
 
 const _$ThemeModeEnumMap = {
