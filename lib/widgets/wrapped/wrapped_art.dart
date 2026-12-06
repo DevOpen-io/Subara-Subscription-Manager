@@ -523,7 +523,7 @@ class _BurstPainter extends CustomPainter {
 class SubaraMark extends StatelessWidget {
   const SubaraMark({super.key, this.size = 28, this.ring});
 
-  static const image = AssetImage('assets/wrapped_logo.png');
+  static const image = AssetImage('assets/App_Logo.png');
 
   final double size;
   final Color? ring;
