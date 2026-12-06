@@ -460,6 +460,6 @@
 			"one": "Takipte {} abonelik",
 			"other": "Takipte {} abonelik"
 		},
-		"share_text": "Abonelik yılım, Subara ile hazırlandı {}"
+		"share_text": "Abonelik yılım, Subara ile hazırlandı\nApp Store: {}\nGoogle Play: {}"
 	}
 }

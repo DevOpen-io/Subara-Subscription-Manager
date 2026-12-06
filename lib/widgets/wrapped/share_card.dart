@@ -1,17 +1,29 @@
 part of 'wrapped_slides.dart';
 
+const kAppStoreUrl = 'https://apps.apple.com/app/id6777425387';
 const kPlayStoreUrl =
     'https://play.google.com/store/apps/details?id=io.devopen.subzilla';
 
-/// Writes [png] to a temp file and opens the share sheet.
-Future<void> shareWrappedPng(Uint8List png, int year) async {
+/// Caption with both store links, so a receiver on either platform can
+/// install.
+String wrappedShareText() =>
+    'wrapped.share_text'.tr(args: [kAppStoreUrl, kPlayStoreUrl]);
+
+/// Writes [png] to a temp file and opens the share sheet. [origin] is the
+/// global rect the iPad share popover points at; without it iPad throws.
+Future<void> shareWrappedPng(
+  Uint8List png,
+  int year, {
+  required Rect origin,
+}) async {
   final dir = await getTemporaryDirectory();
   final file = File('${dir.path}/subara-wrapped-$year.png');
   await file.writeAsBytes(png, flush: true);
   await SharePlus.instance.share(
     ShareParams(
       files: [XFile(file.path, mimeType: 'image/png')],
-      text: 'wrapped.share_text'.tr(args: [kPlayStoreUrl]),
+      text: wrappedShareText(),
+      sharePositionOrigin: origin,
     ),
   );
 }
@@ -37,10 +49,12 @@ class ShareSlide extends HookWidget {
     final busy = useState(false);
     final cardKey = useMemoized(GlobalKey.new);
 
-    Future<void> share() async {
+    Future<void> share(BuildContext buttonContext) async {
       final messenger = ScaffoldMessenger.maybeOf(context);
       busy.value = true;
       try {
+        final button = buttonContext.findRenderObject()! as RenderBox;
+        final origin = button.localToGlobal(Offset.zero) & button.size;
         final boundary =
             cardKey.currentContext!.findRenderObject()!
                 as RenderRepaintBoundary;
@@ -52,7 +66,8 @@ class ShareSlide extends HookWidget {
           image.dispose();
         }
         final png = data!.buffer.asUint8List();
-        await (onShare ?? (png) => shareWrappedPng(png, stats.year))(png);
+        await (onShare ??
+            (png) => shareWrappedPng(png, stats.year, origin: origin))(png);
       } catch (_) {
         messenger?.showSnackBar(
           SnackBar(content: Text('wrapped.share_failed'.tr())),
@@ -107,20 +122,26 @@ class ShareSlide extends HookWidget {
                 SizedBox(
                   width: double.infinity,
                   height: 52,
-                  child: FilledButton.icon(
-                    key: const Key('wrapped-share'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: kCoralAccent,
-                      foregroundColor: kWrappedInk,
-                      textStyle: Theme.of(context).textTheme.labelLarge
-                          ?.copyWith(fontSize: 17, fontWeight: FontWeight.w600),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                  // Builder: the share popover anchors to the button (iPad).
+                  child: Builder(
+                    builder: (buttonContext) => FilledButton.icon(
+                      key: const Key('wrapped-share'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: kCoralAccent,
+                        foregroundColor: kWrappedInk,
+                        textStyle: Theme.of(context).textTheme.labelLarge
+                            ?.copyWith(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                       ),
+                      onPressed: busy.value ? null : () => share(buttonContext),
+                      icon: const Icon(Icons.ios_share_rounded),
+                      label: Text('wrapped.share'.tr()),
                     ),
-                    onPressed: busy.value ? null : share,
-                    icon: const Icon(Icons.ios_share_rounded),
-                    label: Text('wrapped.share'.tr()),
                   ),
                 ),
               ],

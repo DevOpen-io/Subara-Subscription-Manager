@@ -136,5 +136,12 @@ void main() {
     fail = true;
     await _share(tester);
     expect(find.text('wrapped.share_failed'.tr()), findsOneWidget);
+
+    // The share text links both stores, App Store first.
+    final text = wrappedShareText();
+    expect(text, contains(kAppStoreUrl));
+    expect(text, contains(kPlayStoreUrl));
+    expect(text.indexOf(kAppStoreUrl), lessThan(text.indexOf(kPlayStoreUrl)));
+    expect(text, isNot(contains('{}')));
   });
 }

@@ -460,6 +460,6 @@
 			"one": "{} subscription on the books",
 			"other": "{} subscriptions on the books"
 		},
-		"share_text": "My year in subscriptions, made with Subara {}"
+		"share_text": "My year in subscriptions, made with Subara\nApp Store: {}\nGoogle Play: {}"
 	}
 }
