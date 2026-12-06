@@ -63,6 +63,13 @@ android {
         }
     }
 
+    // Release-time lint ("lintVital") also analyses every plugin module and
+    // crashed inside file_selector_android on CI (a lint bug). Run lint on
+    // demand instead (`./gradlew :app:lintRelease`).
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             if (keystorePropertiesFile.exists() || System.getenv("KEY_STORE_PASSWORD") != null) {
