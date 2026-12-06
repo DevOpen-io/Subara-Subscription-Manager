@@ -62,10 +62,7 @@ void main() {
   });
 
   test('settings JSON without wrappedSeenYear decodes to null', () {
-    final s = SettingsViewModel.fromJson({
-      'theme': 'light',
-      'currency': 'usd',
-    });
+    final s = SettingsViewModel.fromJson({'theme': 'light', 'currency': 'usd'});
     expect(s.wrappedSeenYear, isNull);
   });
 }
