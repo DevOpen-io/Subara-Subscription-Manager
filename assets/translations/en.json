@@ -456,6 +456,10 @@
 		"show_amounts": "Show amounts",
 		"made_with": "Made with {}",
 		"share_failed": "Couldn't create the image. Try again.",
+		"card_subs": {
+			"one": "{} subscription on the books",
+			"other": "{} subscriptions on the books"
+		},
 		"share_text": "My year in subscriptions, made with Subara {}"
 	}
 }

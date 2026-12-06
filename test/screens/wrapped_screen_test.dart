@@ -185,6 +185,7 @@ void main() {
       PriceHikesSlide,
       CutSavedSlide,
       PersonaSlide,
+      ShareSlide,
     ]);
 
     final lean = wrappedSlides(_stats(extras: false), '₺');
@@ -195,6 +196,7 @@ void main() {
       TopCategorySlide,
       PeakMonthSlide,
       PersonaSlide,
+      ShareSlide,
     ]);
   });
 

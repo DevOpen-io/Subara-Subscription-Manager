@@ -1,11 +1,21 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../models/sub_slice.dart';
 import '../../models/wrapped.dart';
 import '../../utils/app_theme.dart';
 import '../brand_logo.dart';
 import 'story_player.dart';
+
+part 'share_card.dart';
 
 /// Near-black, tinted warm toward the coral accent.
 const kWrappedSurface = Color(0xFF141112);
@@ -23,6 +33,7 @@ List<Widget> wrappedSlides(WrappedStats s, String symbol) => [
   if (s.priceHikes.isNotEmpty) PriceHikesSlide(stats: s, symbol: symbol),
   if (s.cancelled.isNotEmpty) CutSavedSlide(stats: s, symbol: symbol),
   PersonaSlide(stats: s, symbol: symbol),
+  ShareSlide(stats: s, symbol: symbol),
 ];
 
 // Wraps a translation argument so [_Headline] can paint it in the accent.

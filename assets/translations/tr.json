@@ -456,6 +456,10 @@
 		"show_amounts": "Tutarları göster",
 		"made_with": "{} ile hazırlandı",
 		"share_failed": "Görsel oluşturulamadı. Tekrar dene.",
+		"card_subs": {
+			"one": "Takipte {} abonelik",
+			"other": "Takipte {} abonelik"
+		},
 		"share_text": "Abonelik yılım, Subara ile hazırlandı {}"
 	}
 }
