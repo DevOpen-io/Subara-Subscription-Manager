@@ -28,8 +28,9 @@ class _Subs extends SubsController {
 }
 
 class _Settings extends SettingsController {
-  _Settings(this.seenYear);
+  _Settings(this.seenYear, this.appLock);
   final int? seenYear;
+  final bool appLock;
 
   @override
   FutureOr<SettingsViewModel> build() => SettingsViewModel(
@@ -37,6 +38,7 @@ class _Settings extends SettingsController {
     currency: Currency.try_,
     isFirstTime: false,
     wrappedSeenYear: seenYear,
+    appLock: appLock,
   );
 }
 
@@ -89,6 +91,7 @@ Future<ProviderContainer> pumpWrappedEntry(
   WidgetTester tester,
   Widget home, {
   int? seenYear,
+  bool appLock = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
   await EasyLocalization.ensureInitialized();
@@ -108,7 +111,9 @@ Future<ProviderContainer> pumpWrappedEntry(
     ProviderScope(
       overrides: [
         subsControllerProvider.overrideWith(_Subs.new),
-        settingsControllerProvider.overrideWith(() => _Settings(seenYear)),
+        settingsControllerProvider.overrideWith(
+          () => _Settings(seenYear, appLock),
+        ),
         wrappedStatsProvider.overrideWith((ref) => ref.watch(_statsHolder)),
         appLockProvider.overrideWith(TestLock.new),
       ],

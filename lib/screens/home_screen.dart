@@ -43,6 +43,8 @@ class HomeScreen extends HookConsumerWidget {
         wrappedYear != null &&
         settings != null &&
         !(settings.isFirstTime ?? false) &&
+        // The lock starts asynchronously, so it can't be known to be open yet.
+        !settings.appLock &&
         settings.wrappedSeenYear != wrappedYear &&
         !locked;
     final autoOpened = useRef(false);
