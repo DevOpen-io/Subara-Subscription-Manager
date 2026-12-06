@@ -8,6 +8,7 @@ import 'package:riverpod_annotation/experimental/persist.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:riverpod_sqflite/riverpod_sqflite.dart';
 import 'package:sqflite/sqflite.dart';
+import '../models/app_icon.dart';
 import '../models/categories.dart';
 import '../models/money.dart';
 import '../models/settings_view_model.dart';
@@ -128,6 +129,15 @@ class SettingsController extends _$SettingsController {
 
   void setAppLock({required bool enabled}) {
     state = AsyncData(state.value!.copyWith(appLock: enabled));
+  }
+
+  /// Remembers the chosen launcher icon; the default is stored as null.
+  void setAppIcon(String id) {
+    state = AsyncData(
+      state.value!.copyWith(
+        appIcon: id == AppIconVariant.defaultId ? null : id,
+      ),
+    );
   }
 
   void _refreshWidget(SettingsViewModel settings) {

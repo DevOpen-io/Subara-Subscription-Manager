@@ -1,0 +1,18 @@
+{
+  "icons": [
+    {"id": "default", "section": "colours", "source": "assets/App_Logo.png"},
+    {"id": "midnight", "section": "colours"},
+    {"id": "charcoal", "section": "colours"},
+    {"id": "forest", "section": "colours"},
+    {"id": "lilac", "section": "colours"},
+    {"id": "dots", "section": "textures"},
+    {"id": "stripes", "section": "textures"},
+    {"id": "checker", "section": "textures"},
+    {"id": "crimson", "section": "inspired"},
+    {"id": "dusk", "section": "inspired"},
+    {"id": "neon", "section": "inspired"},
+    {"id": "ocean", "section": "inspired"},
+    {"id": "glitch", "section": "inspired"},
+    {"id": "sunshine", "section": "inspired"}
+  ]
+}

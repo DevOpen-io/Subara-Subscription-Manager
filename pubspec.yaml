@@ -89,6 +89,7 @@ flutter:
   assets:
     - assets/
     - assets/translations/
+    - assets/app_icons/
 
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg

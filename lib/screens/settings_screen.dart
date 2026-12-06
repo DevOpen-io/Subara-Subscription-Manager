@@ -13,9 +13,11 @@ import '../models/settings_view_model.dart';
 import '../providers/app_lock.dart';
 import '../providers/settings_controller.dart';
 import '../providers/subs_controller.dart';
+import '../services/app_icon_service.dart';
 import '../services/live_activity_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/notification_service.dart';
+import '../widgets/app_icon_picker.dart';
 import '../widgets/color_scheme_picker.dart';
 import '../widgets/exchange_rate_dialog.dart';
 import '../widgets/sub_zilla_app_bar.dart';
@@ -73,6 +75,11 @@ class SettingsScreen extends HookConsumerWidget {
                 subtitle: schemeDisplayName(settings.colorScheme),
                 onTap: () =>
                     _showColorSchemeBottomSheet(context, settings, ref),
+              ),
+              _SettingsTile(
+                title: 'app_icon.title'.tr(),
+                subtitle: appIconById(settings.appIcon).labelKey.tr(),
+                onTap: () => _showAppIconSheet(context),
               ),
             ],
           ),
@@ -160,6 +167,15 @@ class SettingsScreen extends HookConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+
+  void _showAppIconSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      useRootNavigator: true,
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => const AppIconPicker(),
     );
   }
 

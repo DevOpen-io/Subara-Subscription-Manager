@@ -368,5 +368,30 @@
 		"apple_pay": "Apple Pay",
 		"google_pay": "Google Pay",
 		"bank_transfer": "Havale/EFT"
+	},
+	"app_icon": {
+		"title": "Uygulama simgesi",
+		"colours": "Renkler",
+		"textures": "Dokular",
+		"inspired": "İlham",
+		"fun": "Eğlenceli",
+		"error": "Uygulama simgesi değiştirilemedi",
+		"hint": "Cihazın simgeyi güncellemesi biraz sürebilir.",
+		"names": {
+			"default": "Mor",
+			"midnight": "Gece Mavisi",
+			"charcoal": "Kömür",
+			"forest": "Orman",
+			"lilac": "Leylak",
+			"dots": "Benekli",
+			"stripes": "Çizgili",
+			"checker": "Dama",
+			"crimson": "Kızıl Gece",
+			"dusk": "Alacakaranlık",
+			"neon": "Neon Ritim",
+			"ocean": "Okyanus Mavisi",
+			"glitch": "Glitch",
+			"sunshine": "Güneş Işığı"
+		}
 	}
 }
