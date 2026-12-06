@@ -153,6 +153,26 @@ void main() {
     expect(find.text('slide 0'), findsOneWidget);
   });
 
+  testWidgets('reduced motion: taps step through every slide', (tester) async {
+    await _pumpPlayer(tester, reduceMotion: true);
+    List<double> bars() => tester
+        .widgetList<FractionallySizedBox>(find.byType(FractionallySizedBox))
+        .map((b) => b.widthFactor!)
+        .toList();
+    expect(find.text('slide 0'), findsOneWidget);
+    expect(bars(), [1, 0, 0]);
+
+    await tester.tapAt(_right);
+    await tester.pump();
+    expect(find.text('slide 1'), findsOneWidget);
+    expect(bars(), [1, 1, 0]);
+
+    await tester.tapAt(_right);
+    await tester.pump();
+    expect(find.text('slide 2'), findsOneWidget);
+    expect(bars(), [1, 1, 1]);
+  });
+
   test('skips empty slides', () {
     final full = wrappedSlides(_stats(), '₺').map((w) => w.runtimeType);
     expect(full, [

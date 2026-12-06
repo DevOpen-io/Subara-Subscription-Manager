@@ -62,6 +62,9 @@ class _StoryPlayerState extends State<StoryPlayer>
   }
 
   void _onStatus(AnimationStatus status) {
+    // Under reduced motion [_play] sets the value to 1 itself; that
+    // completion must not advance.
+    if (_reduceMotion ?? false) return;
     if (status == AnimationStatus.completed && !_isLast) _go(_index + 1);
   }
 
