@@ -10,8 +10,10 @@ import '../models/billing.dart';
 import '../models/money.dart';
 import '../models/settings_view_model.dart';
 import '../models/sub_slice.dart';
+import '../providers/app_lock.dart';
 import '../providers/settings_controller.dart';
 import '../providers/subs_controller.dart';
+import '../providers/wrapped_provider.dart';
 import '../utils/billing_labels.dart';
 import '../utils/sub_filter.dart';
 import '../widgets/add_subs_dialog.dart';
@@ -30,6 +32,28 @@ class HomeScreen extends HookConsumerWidget {
     final showYearly = useState(false);
     final filter = useState(const SubFilter());
     final searchOpen = useState(false);
+
+    // Open Wrapped once per season, never over the lock screen or onboarding.
+    final wrappedYear = ref.watch(
+      wrappedStatsProvider.select((stats) => stats?.year),
+    );
+    final locked = ref.watch(appLockProvider);
+    final settings = settingsAsync.value;
+    final shouldAutoOpen =
+        wrappedYear != null &&
+        settings != null &&
+        !(settings.isFirstTime ?? false) &&
+        settings.wrappedSeenYear != wrappedYear &&
+        !locked;
+    final autoOpened = useRef(false);
+    useEffect(() {
+      if (!shouldAutoOpen || autoOpened.value) return null;
+      autoOpened.value = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) context.push(Routes.wrapped.route);
+      });
+      return null;
+    }, [shouldAutoOpen]);
 
     return Scaffold(
       extendBody: true,
@@ -132,6 +156,10 @@ class HomeScreen extends HookConsumerWidget {
       bottom: false,
       child: Column(
         children: [
+          if (ref.watch(wrappedStatsProvider) case final stats?) ...[
+            _WrappedBanner(year: stats.year),
+            const SizedBox(height: 8),
+          ],
           // Summary Card
           _SummaryCard(
             total: showYearly ? total * 12 : total,
@@ -654,6 +682,71 @@ class _MissingRatesNote extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Entry to the year-in-review story. Solid card, one coral accent.
+class _WrappedBanner extends StatelessWidget {
+  const _WrappedBanner({required this.year});
+
+  final int year;
+
+  static const _accent = Color(0xFFD83434);
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Material(
+        key: const Key('wrapped-banner'),
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(Routes.wrapped.route),
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                const SizedBox(width: 4, child: ColoredBox(color: _accent)),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'wrapped.banner_title'.tr(args: ['$year']),
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'wrapped.banner_cta'.tr(),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: _accent,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(right: 12),
+                  child: Icon(Icons.chevron_right, color: _accent),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

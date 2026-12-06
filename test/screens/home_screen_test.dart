@@ -9,6 +9,7 @@ import 'package:subs_tracker/models/settings_view_model.dart';
 import 'package:subs_tracker/models/sub_slice.dart';
 import 'package:subs_tracker/providers/settings_controller.dart';
 import 'package:subs_tracker/providers/subs_controller.dart';
+import 'package:subs_tracker/providers/wrapped_provider.dart';
 import 'package:subs_tracker/screens/home_screen.dart';
 
 class _Subs extends SubsController {
@@ -46,6 +47,8 @@ Future<void> _pump(WidgetTester tester) async {
       overrides: [
         subsControllerProvider.overrideWith(_Subs.new),
         settingsControllerProvider.overrideWith(_Settings.new),
+        // No router here, and the real clock may be in Wrapped season.
+        wrappedStatsProvider.overrideWithValue(null),
       ],
       child: EasyLocalization(
         supportedLocales: const [Locale('en'), Locale('tr')],

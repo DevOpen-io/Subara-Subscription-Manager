@@ -1,14 +1,17 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../config/router_config.dart';
 import '../models/billing.dart';
 import '../models/money.dart';
 import '../models/settings_view_model.dart';
 import '../models/sub_slice.dart';
 import '../providers/settings_controller.dart';
 import '../providers/subs_controller.dart';
+import '../providers/wrapped_provider.dart';
 import '../utils/app_theme.dart';
 import '../utils/payment_methods.dart';
 import '../widgets/bar_chart.dart';
@@ -48,13 +51,22 @@ class AnalyticsScreen extends HookConsumerWidget {
     final settingsAsync = ref.watch(settingsControllerProvider);
     final period = useState(_Period.month);
     final chartMode = useState(_ChartMode.price);
+    final wrappedYear = ref.watch(
+      wrappedStatsProvider.select((stats) => stats?.year),
+    );
 
     return Scaffold(
       appBar: const SubaraAppBar(),
       body: slicesAsync.when(
         data: (slices) => settingsAsync.when(
-          data: (settings) =>
-              _buildBody(slices, settings, context, period, chartMode),
+          data: (settings) => _buildBody(
+            slices,
+            settings,
+            context,
+            period,
+            chartMode,
+            wrappedYear,
+          ),
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (err, stack) =>
               Center(child: Text('common.error_generic'.tr())),
@@ -71,6 +83,7 @@ class AnalyticsScreen extends HookConsumerWidget {
     BuildContext context,
     ValueNotifier<_Period> period,
     ValueNotifier<_ChartMode> chartMode,
+    int? wrappedYear,
   ) {
     if (slices.isEmpty) {
       return Center(child: Text('analytics.no_data'.tr()));
@@ -120,6 +133,10 @@ class AnalyticsScreen extends HookConsumerWidget {
               onSelectionChanged: (s) => period.value = s.first,
             ),
             const SizedBox(height: 20),
+            if (wrappedYear != null) ...[
+              _WrappedTile(year: wrappedYear),
+              const SizedBox(height: 12),
+            ],
             _SummaryCard(
               total: total,
               count: sorted.length,
@@ -235,6 +252,47 @@ class AnalyticsScreen extends HookConsumerWidget {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WrappedTile extends StatelessWidget {
+  const _WrappedTile({required this.year});
+
+  final int year;
+
+  static const _accent = Color(0xFFD83434);
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Material(
+      key: const Key('wrapped-tile'),
+      color: scheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(Routes.wrapped.route),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              const Icon(Icons.auto_awesome, color: _accent),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'wrapped.banner_title'.tr(args: ['$year']),
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: _accent),
+            ],
+          ),
         ),
       ),
     );
