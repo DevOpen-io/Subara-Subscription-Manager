@@ -49,10 +49,18 @@ TextStyle displayStyle(BuildContext context, Color color, double size) {
 }
 
 class Blobs extends StatelessWidget {
-  const Blobs({super.key, required this.pair, required this.seed});
+  const Blobs({
+    super.key,
+    required this.pair,
+    required this.seed,
+    this.still = false,
+  });
 
   final WrappedPair pair;
   final int seed;
+
+  /// Ignores the ambient drift (behind content that must not repaint).
+  final bool still;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +68,7 @@ class Blobs extends StatelessWidget {
     return LiquidBlobs(
       pair: pair,
       seed: seed,
-      animation: _reduceMotion(context) ? null : ambient,
+      animation: still || _reduceMotion(context) ? null : ambient,
     );
   }
 }
@@ -164,7 +172,7 @@ class _TopLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const SubaraMark(size: 20),
+        SubaraMark(size: 20, ring: color),
         const SizedBox(width: 8),
         Flexible(
           child: Text(
@@ -219,20 +227,34 @@ class Reveal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (pop) return Pop(order: order, child: child);
-    final animation = RevealScope.of(context);
-    final interval = _stagger(order, Curves.easeOutQuart);
-    return AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) {
-        final t = interval.transform(animation.value);
-        return Opacity(
-          opacity: t,
-          child: Transform.translate(
-            offset: Offset(0, 28 * (1 - t)),
-            child: child,
-          ),
-        );
-      },
+    final t = RevealScope.of(
+      context,
+    ).drive(CurveTween(curve: _stagger(order, Curves.easeOutQuart)));
+    return FadeTransition(
+      opacity: t,
+      child: _Lift(progress: t, child: child),
+    );
+  }
+}
+
+/// Raises [child] into place by a fixed distance. [SlideTransition] moves by
+/// a fraction of the child's own height, which would send a tall list much
+/// further than a one-line label.
+class _Lift extends AnimatedWidget {
+  const _Lift({required Animation<double> progress, required this.child})
+    : super(listenable: progress);
+
+  static const _distance = 28.0;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = (listenable as Animation<double>).value;
+    // Always a Transform: swapping it out at the end would remount the
+    // child and restart its count-up.
+    return Transform.translate(
+      offset: Offset(0, _distance * (1 - t)),
       child: child,
     );
   }
@@ -247,18 +269,16 @@ class Pop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final animation = RevealScope.of(context);
-    final scale = _stagger(order, Curves.easeOutBack);
-    final fade = _stagger(order, Curves.easeOut);
-    return AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) => Opacity(
-        opacity: fade.transform(animation.value),
-        child: Transform.scale(
-          scale: 0.6 + 0.4 * scale.transform(animation.value),
-          child: child,
-        ),
+    return FadeTransition(
+      opacity: animation.drive(
+        CurveTween(curve: _stagger(order, Curves.easeOut)),
       ),
-      child: child,
+      child: ScaleTransition(
+        scale: animation
+            .drive(CurveTween(curve: _stagger(order, Curves.easeOutBack)))
+            .drive(Tween(begin: 0.6, end: 1)),
+        child: child,
+      ),
     );
   }
 }
@@ -318,10 +338,14 @@ class Headline extends StatelessWidget {
     this.size = 40,
     this.center = false,
     this.maxLines,
+    this.color = kWrappedInk,
   });
 
   final String text;
   final Color accent;
+
+  /// The text outside the accented values.
+  final Color color;
   final double size;
   final bool center;
 
@@ -332,7 +356,7 @@ class Headline extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = _scaled(context, this.size);
     final base = TextStyle(
-      color: kWrappedInk,
+      color: color,
       fontSize: size,
       height: 1.05,
       fontWeight: FontWeight.w900,
@@ -360,16 +384,17 @@ class Headline extends StatelessWidget {
 
 /// Medium line above or below a big number.
 class Lead extends StatelessWidget {
-  const Lead(this.text, {super.key});
+  const Lead(this.text, {super.key, this.color = kWrappedInk});
 
   final String text;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Text(
       text,
       style: TextStyle(
-        color: kWrappedInk,
+        color: color,
         fontSize: _scaled(context, 24),
         height: 1.15,
         fontWeight: FontWeight.w800,
@@ -380,16 +405,17 @@ class Lead extends StatelessWidget {
 }
 
 class Note extends StatelessWidget {
-  const Note(this.text, {super.key});
+  const Note(this.text, {super.key, this.color = kWrappedInk});
 
   final String text;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
-        color: kWrappedInk,
+      style: TextStyle(
+        color: color,
         fontSize: 13,
         height: 1.35,
         fontWeight: FontWeight.w600,
@@ -398,18 +424,20 @@ class Note extends StatelessWidget {
   }
 }
 
-/// A solid pill with dark text.
+/// A solid pill, dark text unless [ink] says otherwise.
 class StatChip extends StatelessWidget {
   const StatChip(
     this.text, {
     super.key,
     required this.color,
     this.small = false,
+    this.ink = kWrappedSurface,
   });
 
   final String text;
   final Color color;
   final bool small;
+  final Color ink;
 
   @override
   Widget build(BuildContext context) {
@@ -423,7 +451,7 @@ class StatChip extends StatelessWidget {
         child: Text(
           text,
           style: TextStyle(
-            color: kWrappedSurface,
+            color: ink,
             fontSize: small ? 13 : 15,
             fontWeight: FontWeight.w800,
             fontFeatures: const [FontFeature.tabularFigures()],

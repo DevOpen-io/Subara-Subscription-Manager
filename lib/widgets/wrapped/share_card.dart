@@ -58,14 +58,23 @@ class ShareSlide extends HookWidget {
   final WrappedStats stats;
   final String symbol;
 
-  /// Receives the rendered PNG. Defaults to [shareWrappedPng].
-  final Future<void> Function(Uint8List png)? onShare;
+  /// Receives the rendered PNG and the Share button's global rect (the
+  /// iPad popover anchor). Defaults to [shareWrappedPng].
+  final Future<void> Function(Uint8List png, Rect origin)? onShare;
 
   @override
   Widget build(BuildContext context) {
     final showAmounts = useState(false);
     final busy = useState(false);
     final cardKey = useMemoized(GlobalKey.new);
+    // Decode the logo now, so the card is never captured without it.
+    // Post-frame: hooks can't read inherited widgets while initializing.
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) precacheImage(SubaraMark.image, context);
+      });
+      return null;
+    }, const []);
 
     Future<void> share(BuildContext buttonContext) async {
       final messenger = ScaffoldMessenger.maybeOf(context);
@@ -73,6 +82,8 @@ class ShareSlide extends HookWidget {
       try {
         final button = buttonContext.findRenderObject()! as RenderBox;
         final origin = button.localToGlobal(Offset.zero) & button.size;
+        // Already cached by the effect above; waits only if a tap beats it.
+        await precacheImage(SubaraMark.image, context);
         final boundary =
             cardKey.currentContext!.findRenderObject()!
                 as RenderRepaintBoundary;
@@ -85,7 +96,8 @@ class ShareSlide extends HookWidget {
         }
         final png = data!.buffer.asUint8List();
         await (onShare ??
-            (png) => shareWrappedPng(png, stats.year, origin: origin))(png);
+            (png, origin) =>
+                shareWrappedPng(png, stats.year, origin: origin))(png, origin);
       } catch (_) {
         messenger?.showSnackBar(
           SnackBar(content: Text('wrapped.share_failed'.tr())),
@@ -97,7 +109,11 @@ class ShareSlide extends HookWidget {
 
     return Stack(
       children: [
-        const Positioned.fill(child: Blobs(pair: WrappedPair.coral, seed: 2)),
+        // Still: an animated background would repaint the card preview
+        // above it on every frame.
+        const Positioned.fill(
+          child: Blobs(pair: WrappedPair.coral, seed: 2, still: true),
+        ),
         Positioned.fill(
           child: MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
@@ -148,11 +164,12 @@ class ShareSlide extends HookWidget {
                           style: FilledButton.styleFrom(
                             backgroundColor: kCoralAccent,
                             foregroundColor: kWrappedInk,
-                            // 18pt heavy: large text, so the brand coral
-                            // passes contrast with the light label.
+                            // Ink on the brand coral is 4.2:1 (near-black
+                            // only 4.0:1), so the label is WCAG large text
+                            // (>= 18.66px bold), where 3:1 is enough.
                             textStyle: Theme.of(context).textTheme.labelLarge
                                 ?.copyWith(
-                                  fontSize: 18,
+                                  fontSize: 20,
                                   fontWeight: FontWeight.w800,
                                 ),
                             shape: const StadiumBorder(),
@@ -235,7 +252,6 @@ class ShareCard extends StatelessWidget {
   });
 
   static const size = Size(360, 640);
-  static const _artHeight = 268.0;
   static const _pair = WrappedPair.coral;
   static const _panel = Color(0xFF221C1D);
 
@@ -263,13 +279,14 @@ class ShareCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                height: _artHeight,
+              // The art takes whatever the stats leave, so the card stays
+              // full without the amounts row.
+              Expanded(
                 child: Stack(
                   children: [
-                    // No animation: a fixed frame of the art.
+                    // Painted once into an image (at the 3× capture scale).
                     const Positioned.fill(
-                      child: LiquidBlobs(
+                      child: FrozenLiquidBlobs(
                         pair: _pair,
                         psychedelic: true,
                         phase: 0.15,
@@ -284,54 +301,53 @@ class ShareCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 22, 24, 18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _StatRow(
-                        left: _CardStat(
-                          label: 'wrapped.card_top_subs'.tr(),
-                          child: _RankedNames(names: subs),
-                        ),
-                        right: _CardStat(
-                          label: 'wrapped.card_top_categories'.tr(),
-                          child: _RankedNames(names: categories),
-                        ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 22, 24, 18),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _StatRow(
+                      left: _CardStat(
+                        label: 'wrapped.card_top_subs'.tr(),
+                        child: _RankedNames(names: subs),
                       ),
+                      right: _CardStat(
+                        label: 'wrapped.card_top_categories'.tr(),
+                        child: _RankedNames(names: categories),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    _StatRow(
+                      left: _CardStat(
+                        label: 'wrapped.card_persona'.tr(),
+                        child: _CardValue('$persona.title'.tr()),
+                      ),
+                      right: _CardStat(
+                        label: 'wrapped.card_subs_count'.tr(),
+                        child: _CardValue('${stats.subCount}'),
+                      ),
+                    ),
+                    if (showAmounts) ...[
                       const SizedBox(height: 14),
                       _StatRow(
                         left: _CardStat(
-                          label: 'wrapped.card_persona'.tr(),
-                          child: _CardValue('$persona.title'.tr()),
+                          label: 'wrapped.card_total'.tr(),
+                          child: _CardValue(
+                            money(context, stats.total, symbol),
+                          ),
                         ),
                         right: _CardStat(
-                          label: 'wrapped.card_subs_count'.tr(),
-                          child: _CardValue('${stats.subCount}'),
+                          label: 'wrapped.card_monthly'.tr(),
+                          child: _CardValue(
+                            money(context, stats.monthlyAvg, symbol),
+                          ),
                         ),
                       ),
-                      if (showAmounts) ...[
-                        const SizedBox(height: 14),
-                        _StatRow(
-                          left: _CardStat(
-                            label: 'wrapped.card_total'.tr(),
-                            child: _CardValue(
-                              money(context, stats.total, symbol),
-                            ),
-                          ),
-                          right: _CardStat(
-                            label: 'wrapped.card_monthly'.tr(),
-                            child: _CardValue(
-                              money(context, stats.monthlyAvg, symbol),
-                            ),
-                          ),
-                        ),
-                      ],
-                      const Spacer(),
-                      const _CardFooter(),
                     ],
-                  ),
+                    const SizedBox(height: 22),
+                    const _CardFooter(),
+                  ],
                 ),
               ),
             ],

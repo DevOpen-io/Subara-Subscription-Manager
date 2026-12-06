@@ -25,44 +25,50 @@ class TopSubSlide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const pair = WrappedPair.blue;
+    const pair = WrappedPair.coral;
     final top = stats.topSub;
     final sub = top.sub;
     final accent = _legibleOnDark(Color(sub.color), pair.light);
-    final size = MediaQuery.sizeOf(context);
-    final art = math.min(size.width * 0.6, size.height * 0.3);
     final share = stats.total <= 0 ? 0.0 : top.total / stats.total * 100;
     return SlideFrame(
       year: stats.year,
       background: const Blobs(pair: pair, seed: 2),
       child: Column(
         children: [
-          const Spacer(flex: 2),
-          Reveal(
-            order: 1,
-            pop: true,
-            child: Burst(
-              color: accent,
-              size: art,
-              points: 14,
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  color: kWrappedInk,
-                  shape: BoxShape.circle,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.all(art * 0.13),
-                  child: SubLeadingIcon(
-                    name: sub.name,
-                    color: Color(sub.color),
-                    brand: sub.brand,
-                    size: art * 0.36,
+          const Spacer(),
+          // The art takes what the text leaves, so large text never
+          // pushes the slide past the screen.
+          Expanded(
+            flex: 6,
+            child: _ArtSpace(
+              widthFactor: 0.62,
+              builder: (art) => Reveal(
+                order: 1,
+                pop: true,
+                child: Burst(
+                  color: accent,
+                  size: art,
+                  points: 14,
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      color: kWrappedInk,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.all(art * 0.13),
+                      child: SubLeadingIcon(
+                        name: sub.name,
+                        color: Color(sub.color),
+                        brand: sub.brand,
+                        size: art * 0.36,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           Reveal(
             order: 2,
             child: Headline(
@@ -73,7 +79,7 @@ class TopSubSlide extends StatelessWidget {
               maxLines: 4,
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Reveal(
             order: 3,
             child: Wrap(
@@ -94,8 +100,26 @@ class TopSubSlide extends StatelessWidget {
               ],
             ),
           ),
-          const Spacer(flex: 3),
+          const Spacer(),
         ],
+      ),
+    );
+  }
+}
+
+/// Centres a square of [widthFactor] of the width, shrunk to the height
+/// the rest of the slide leaves.
+class _ArtSpace extends StatelessWidget {
+  const _ArtSpace({required this.widthFactor, required this.builder});
+
+  final double widthFactor;
+  final Widget Function(double size) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) => Center(
+        child: builder(math.min(box.maxWidth * widthFactor, box.maxHeight)),
       ),
     );
   }
@@ -115,27 +139,36 @@ class TopCategorySlide extends StatelessWidget {
   Widget build(BuildContext context) {
     const pair = WrappedPair.magenta;
     final top = stats.categories.first;
-    final size = MediaQuery.sizeOf(context);
-    final ring = math.min(size.width * 0.62, size.height * 0.32);
+    final percent = NumberFormat.percentPattern(context.locale.toString());
     return SlideFrame(
       year: stats.year,
       background: const Blobs(pair: pair, seed: 3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Spacer(flex: 2),
-          Reveal(
-            order: 1,
-            child: Center(
-              child: _ShareRing(share: top.share, size: ring, pair: pair),
+          const Spacer(),
+          Expanded(
+            flex: 6,
+            child: _ArtSpace(
+              widthFactor: 0.64,
+              builder: (ring) => Reveal(
+                order: 1,
+                child: _ShareRing(
+                  share: top.share,
+                  size: ring,
+                  pair: pair,
+                  percent: percent,
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
           Reveal(
             order: 2,
             child: Headline(
+              // The percent sign sits inside the accent ("48%", "%48").
               'wrapped.top_category'.tr(
-                args: [em(top.category), em((top.share * 100).round())],
+                args: [em(top.category), em(percent.format(top.share))],
               ),
               accent: pair.light,
               size: 36,
@@ -150,7 +183,7 @@ class TopCategorySlide extends StatelessWidget {
               color: pair.light,
             ),
           ),
-          const Spacer(flex: 3),
+          const Spacer(),
         ],
       ),
     );
@@ -164,11 +197,13 @@ class _ShareRing extends StatelessWidget {
     required this.share,
     required this.size,
     required this.pair,
+    required this.percent,
   });
 
   final double share;
   final double size;
   final WrappedPair pair;
+  final NumberFormat percent;
 
   @override
   Widget build(BuildContext context) {
@@ -187,7 +222,7 @@ class _ShareRing extends StatelessWidget {
             padding: EdgeInsets.all(size * 0.2),
             child: FittedBox(
               child: Text(
-                '${v.round()}%',
+                percent.format(v.round() / 100),
                 style: displayStyle(context, pair.light, 72),
               ),
             ),
@@ -241,14 +276,15 @@ class PeakMonthSlide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const pair = WrappedPair.coral;
+    const pair = WrappedPair.blue;
     final locale = context.locale.toString();
     final month = DateFormat.MMMM(
       locale,
     ).format(DateTime(stats.year, stats.peakMonth));
     return SlideFrame(
       year: stats.year,
-      background: const Blobs(pair: pair, seed: 1),
+      background: const ColoredBox(color: kWrappedBlue),
+      decor: const _PeakDecor(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -290,6 +326,41 @@ class PeakMonthSlide extends StatelessWidget {
           const Spacer(),
         ],
       ),
+    );
+  }
+}
+
+class _PeakDecor extends StatelessWidget {
+  const _PeakDecor();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Stack(
+      children: [
+        // Bottom corners: clear of the headline on any width.
+        Positioned(
+          bottom: -72,
+          right: -56,
+          child: Burst(
+            color: kWrappedCyan,
+            size: 150,
+            points: 10,
+            depth: 0.3,
+            outline: true,
+          ),
+        ),
+        Positioned(
+          left: 0,
+          bottom: 0,
+          child: CheckerBlock(
+            columns: 6,
+            rows: 2,
+            cell: 16,
+            dark: kWrappedBlue,
+            light: kWrappedCyan,
+          ),
+        ),
+      ],
     );
   }
 }

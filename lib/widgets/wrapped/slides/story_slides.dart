@@ -7,6 +7,7 @@ import '../../../models/sub_slice.dart';
 import '../../../models/wrapped.dart';
 import '../../brand_logo.dart';
 import '../src/scaffold.dart';
+import '../story_player.dart';
 import '../wrapped_art.dart';
 
 class NewSubsSlide extends StatelessWidget {
@@ -452,7 +453,7 @@ class _SlashPainter extends CustomPainter {
   bool shouldRepaint(_SlashPainter old) => old.color != color;
 }
 
-class PersonaSlide extends StatelessWidget {
+class PersonaSlide extends StatelessWidget implements BrightSlide {
   const PersonaSlide({super.key, required this.stats, required this.symbol});
 
   final WrappedStats stats;

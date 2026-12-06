@@ -3,8 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../../utils/app_theme.dart';
-
 /// Near-black, tinted warm toward the coral accent.
 const kWrappedSurface = Color(0xFF141112);
 const kWrappedMuted = Color(0xFFA59D9A);
@@ -90,6 +88,98 @@ class LiquidBlobs extends StatelessWidget {
           seed: seed,
         ),
       ),
+    );
+  }
+}
+
+/// [LiquidBlobs] at a fixed [phase], painted once into an image at
+/// [pixelRatio] and then only drawn. Impeller has no raster cache, so the
+/// blurred psychedelic art would otherwise be re-rasterized on every frame
+/// the screen produces.
+class FrozenLiquidBlobs extends StatefulWidget {
+  const FrozenLiquidBlobs({
+    super.key,
+    required this.pair,
+    this.phase = 0,
+    this.psychedelic = false,
+    this.seed = 0,
+    this.pixelRatio = 3,
+  });
+
+  final WrappedPair pair;
+  final double phase;
+  final bool psychedelic;
+  final int seed;
+
+  /// Resolution of the image; match the highest scale it is captured at.
+  final double pixelRatio;
+
+  @override
+  State<FrozenLiquidBlobs> createState() => _FrozenLiquidBlobsState();
+}
+
+class _FrozenLiquidBlobsState extends State<FrozenLiquidBlobs> {
+  ui.Image? _image;
+  Size? _size;
+
+  ui.Image _render(Size size) {
+    final ratio = widget.pixelRatio;
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..scale(ratio);
+    _BlobsPainter(
+      pair: widget.pair,
+      animation: null,
+      phase: widget.phase,
+      psychedelic: widget.psychedelic,
+      seed: widget.seed,
+    ).paint(canvas, size);
+    final picture = recorder.endRecording();
+    try {
+      return picture.toImageSync(
+        (size.width * ratio).ceil(),
+        (size.height * ratio).ceil(),
+      );
+    } finally {
+      picture.dispose();
+    }
+  }
+
+  @override
+  void didUpdateWidget(FrozenLiquidBlobs old) {
+    super.didUpdateWidget(old);
+    if (old.pair != widget.pair ||
+        old.phase != widget.phase ||
+        old.psychedelic != widget.psychedelic ||
+        old.seed != widget.seed ||
+        old.pixelRatio != widget.pixelRatio) {
+      _size = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _image?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = box.biggest;
+        if (size.isEmpty || !size.isFinite) return const SizedBox.shrink();
+        if (size != _size) {
+          _image?.dispose();
+          _image = _render(size);
+          _size = size;
+        }
+        return RawImage(
+          image: _image,
+          width: size.width,
+          height: size.height,
+          fit: BoxFit.fill,
+        );
+      },
     );
   }
 }
@@ -187,7 +277,12 @@ class _BlobsPainter extends CustomPainter {
     const steps = 10;
     canvas.saveLayer(
       rect,
-      Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+      Paint()
+        ..imageFilter = ui.ImageFilter.blur(
+          sigmaX: 2.5,
+          sigmaY: 2.5,
+          tileMode: TileMode.clamp,
+        ),
     );
     for (var i = 0; i < centers.length; i++) {
       final k = (i + seed) % centers.length;
@@ -423,35 +518,36 @@ class _BurstPainter extends CustomPainter {
       old.outline != outline;
 }
 
-/// Subara's round mark (placeholder until the logo lands): a disc in the
-/// brand coral with a bold "s".
+/// The Subara app icon: the cat on violet, in an app-icon rounded square.
+/// [ring] draws a thin outline, for flat slides close to the icon's colour.
 class SubaraMark extends StatelessWidget {
-  const SubaraMark({super.key, this.size = 28});
+  const SubaraMark({super.key, this.size = 28, this.ring});
+
+  static const image = AssetImage('assets/wrapped_logo.png');
 
   final double size;
+  final Color? ring;
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(size * 0.22);
+    final ring = this.ring;
     return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: size,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: kCoralAccent,
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Text(
-              's',
-              textScaler: TextScaler.noScaling,
-              style: TextStyle(
-                color: kWrappedInk,
-                fontSize: size * 0.68,
-                height: 1,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -size * 0.02,
-              ),
-            ),
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          border: ring == null ? null : Border.all(color: ring, width: 1.5),
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Image(
+            image: image,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            // filterQuality: medium is Image's default.
           ),
         ),
       ),

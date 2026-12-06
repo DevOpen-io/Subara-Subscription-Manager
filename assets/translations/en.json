@@ -411,7 +411,7 @@
 		"missing_rates": "Leaves out {}: no exchange rate set",
 		"this_year": "{} this year",
 		"top_sub": "{} took the biggest bite",
-		"top_category": "{} ate {}% of your budget",
+		"top_category": "{} ate {} of your budget",
 		"peak_month": "{} was your priciest month",
 		"peak_month_amount": "{} that month",
 		"new_subs": {

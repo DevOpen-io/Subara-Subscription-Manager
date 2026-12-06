@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'wrapped_art.dart';
 
+/// Marks a slide with a bright, flat background: the player draws its
+/// chrome dark on it and leaves out the top scrim, which would muddy it.
+abstract interface class BrightSlide {}
+
 /// Full-screen story: tap the left third to go back, anywhere else to go
 /// forward, long-press to pause. Each slide advances after [perSlide] unless
 /// it is the last one or animations are disabled.
@@ -101,6 +105,9 @@ class _StoryPlayerState extends State<StoryPlayer>
 
   @override
   Widget build(BuildContext context) {
+    final bright =
+        _index < widget.slides.length && widget.slides[_index] is BrightSlide;
+    final chrome = bright ? kWrappedSurface : kWrappedInk;
     // Only positioned children: the stack fills the screen.
     return Stack(
       children: [
@@ -119,25 +126,26 @@ class _StoryPlayerState extends State<StoryPlayer>
             ),
           ),
         ),
-        // Keeps the light chrome legible on flat, bright slides.
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          // Covers the chrome below the notch too.
-          height: MediaQuery.paddingOf(context).top + 100,
-          child: const IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x66000000), Color(0x00000000)],
+        // Keeps the light chrome legible over bright spots in the art.
+        if (!bright)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            // Covers the chrome below the notch too.
+            height: MediaQuery.paddingOf(context).top + 100,
+            child: const IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x66000000), Color(0x00000000)],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
         Positioned(
           top: 0,
           left: 0,
@@ -153,6 +161,7 @@ class _StoryPlayerState extends State<StoryPlayer>
                       count: widget.slides.length,
                       index: _index,
                       progress: _progress,
+                      color: chrome,
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -161,7 +170,7 @@ class _StoryPlayerState extends State<StoryPlayer>
                     tooltip: MaterialLocalizations.of(
                       context,
                     ).closeButtonTooltip,
-                    color: kWrappedInk,
+                    color: chrome,
                     icon: const Icon(Icons.close_rounded),
                     onPressed:
                         widget.onClose ??
@@ -182,11 +191,13 @@ class _ProgressBars extends StatelessWidget {
     required this.count,
     required this.index,
     required this.progress,
+    required this.color,
   });
 
   final int count;
   final int index;
   final Animation<double> progress;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -199,6 +210,7 @@ class _ProgressBars extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: _ProgressBar(
+                color: color,
                 fill: i < index
                     ? 1
                     : i == index
@@ -214,9 +226,10 @@ class _ProgressBars extends StatelessWidget {
 }
 
 class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({required this.fill});
+  const _ProgressBar({required this.fill, required this.color});
 
   final double fill;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -225,11 +238,11 @@ class _ProgressBar extends StatelessWidget {
       child: SizedBox(
         height: 3,
         child: ColoredBox(
-          color: kWrappedInk.withValues(alpha: 0.24),
+          color: color.withValues(alpha: 0.24),
           child: FractionallySizedBox(
             alignment: Alignment.centerLeft,
             widthFactor: fill,
-            child: const ColoredBox(color: kWrappedInk),
+            child: ColoredBox(color: color),
           ),
         ),
       ),

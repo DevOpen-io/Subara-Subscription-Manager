@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../models/wrapped.dart';
 import '../src/scaffold.dart';
+import '../story_player.dart';
 import '../wrapped_art.dart';
 
 class IntroSlide extends StatelessWidget {
@@ -125,7 +126,8 @@ class _IntroDecor extends StatelessWidget {
   }
 }
 
-class TotalSlide extends StatelessWidget {
+/// Full flat coral, the number in near-black: the loudest slide.
+class TotalSlide extends StatelessWidget implements BrightSlide {
   const TotalSlide({super.key, required this.stats, required this.symbol});
 
   final WrappedStats stats;
@@ -133,19 +135,23 @@ class TotalSlide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const pair = WrappedPair.coral;
+    const ink = kWrappedSurface;
     final missing = stats.missingCurrencies;
     final total = stats.total;
     return SlideFrame(
       year: stats.year,
-      background: const Blobs(pair: pair, seed: 0),
+      background: const ColoredBox(color: kWrappedCoral),
+      labelColor: ink,
+      decor: const _TotalDecor(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Spacer(flex: 2),
           Reveal(
             order: 1,
-            child: ExcludeSemantics(child: Lead('wrapped.total_lead'.tr())),
+            child: ExcludeSemantics(
+              child: Lead('wrapped.total_lead'.tr(), color: ink),
+            ),
           ),
           const SizedBox(height: 4),
           Reveal(
@@ -159,7 +165,7 @@ class TotalSlide extends StatelessWidget {
               child: CountUp(
                 value: total,
                 format: (v) => money(context, v, symbol, digitsOf: total),
-                style: displayStyle(context, pair.light, 96),
+                style: displayStyle(context, ink, 104),
               ),
             ),
           ),
@@ -173,6 +179,7 @@ class TotalSlide extends StatelessWidget {
                   stats.subCount,
                   args: ['${stats.subCount}'],
                 ),
+                color: ink,
               ),
             ),
           ),
@@ -183,7 +190,8 @@ class TotalSlide extends StatelessWidget {
               'wrapped.monthly_avg'.tr(
                 args: [money(context, stats.monthlyAvg, symbol)],
               ),
-              color: pair.light,
+              color: ink,
+              ink: kWrappedPink,
             ),
           ),
           if (missing.isNotEmpty) ...[
@@ -194,6 +202,7 @@ class TotalSlide extends StatelessWidget {
                 'wrapped.missing_rates'.tr(
                   args: [missing.map((c) => c.code).join(', ')],
                 ),
+                color: ink,
               ),
             ),
           ],
@@ -204,9 +213,46 @@ class TotalSlide extends StatelessWidget {
   }
 }
 
+class _TotalDecor extends StatelessWidget {
+  const _TotalDecor();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Stack(
+      children: [
+        Positioned(
+          right: -60,
+          bottom: -50,
+          child: Burst(color: kWrappedPink, size: 230, points: 16),
+        ),
+        Positioned(
+          right: 40,
+          bottom: 40,
+          child: Burst(
+            color: kWrappedSurface,
+            size: 70,
+            points: 8,
+            depth: 0.4,
+            outline: true,
+          ),
+        ),
+        Positioned(
+          left: 22,
+          bottom: 30,
+          child: Squiggle(
+            color: kWrappedSurface,
+            size: Size(110, 30),
+            stroke: 4,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Like Spotify's "Top Artists": the five biggest spends, ranked, each on a
-/// bar sized to its share of the leader.
-class TopSubsSlide extends StatelessWidget {
+/// dark track filled in proportion to the leader. Flat lime, violet bars.
+class TopSubsSlide extends StatelessWidget implements BrightSlide {
   const TopSubsSlide({super.key, required this.stats, required this.symbol});
 
   static const _max = 5;
@@ -216,12 +262,13 @@ class TopSubsSlide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const pair = WrappedPair.violet;
     final ranked = stats.subTotals.take(_max).toList();
     final top = ranked.first.total;
     return SlideFrame(
       year: stats.year,
-      background: const Blobs(pair: pair, seed: 1),
+      background: const ColoredBox(color: kWrappedLime),
+      labelColor: kWrappedSurface,
+      decor: const _TopSubsDecor(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -230,8 +277,9 @@ class TopSubsSlide extends StatelessWidget {
             order: 1,
             child: Headline(
               'wrapped.top_subs_title'.tr(),
-              accent: pair.light,
-              size: 42,
+              accent: kWrappedViolet,
+              color: kWrappedSurface,
+              size: 44,
             ),
           ),
           const SizedBox(height: 24),
@@ -250,7 +298,6 @@ class TopSubsSlide extends StatelessWidget {
                     entry: ranked[i],
                     fraction: top <= 0 ? 0 : ranked[i].total / top,
                     symbol: symbol,
-                    pair: pair,
                   ),
                 ),
               ),
@@ -262,93 +309,122 @@ class TopSubsSlide extends StatelessWidget {
   }
 }
 
+class _TopSubsDecor extends StatelessWidget {
+  const _TopSubsDecor();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Stack(
+      children: [
+        Positioned(
+          top: 92,
+          right: -34,
+          child: Burst(color: kWrappedViolet, size: 120),
+        ),
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: CheckerBlock(columns: 5, rows: 2, cell: 16),
+        ),
+      ],
+    );
+  }
+}
+
+/// A row on a full-width dark track; the violet fill inside shows the
+/// spend against the leader, and the text always sits on the track.
 class _RankRow extends StatelessWidget {
   const _RankRow({
     required this.rank,
     required this.entry,
     required this.fraction,
     required this.symbol,
-    required this.pair,
   });
 
   final int rank;
   final WrappedSubTotal entry;
   final double fraction;
   final String symbol;
-  final WrappedPair pair;
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(14);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: fraction.clamp(0.28, 1.0),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: pair.deep.withValues(alpha: rank == 1 ? 0.75 : 0.45),
-                  borderRadius: BorderRadius.circular(14),
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(color: kWrappedSurface),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: fraction.clamp(0.0, 1.0),
+                  // Ink text keeps >= 4.5:1 on either fill (the leader's is
+                  // the brightest).
+                  child: ColoredBox(
+                    color: kWrappedViolet.withValues(
+                      alpha: rank == 1 ? 0.85 : 0.6,
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          Positioned.fill(
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 40,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '$rank',
-                      style: TextStyle(
-                        color: pair.light,
-                        fontSize: 30,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -1,
+              Positioned.fill(
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 40,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '$rank',
+                          style: const TextStyle(
+                            color: kWrappedLime,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -1,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                LayoutBuilder(
-                  builder: (context, box) => LogoTile(
-                    sub: entry.sub,
-                    size: math.min(40, box.maxHeight - 8),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    entry.sub.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: kWrappedInk,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
+                    LayoutBuilder(
+                      builder: (context, box) => LogoTile(
+                        sub: entry.sub,
+                        size: math.min(40, box.maxHeight - 12),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        entry.sub.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: kWrappedInk,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      money(context, entry.total, symbol),
+                      style: const TextStyle(
+                        color: kWrappedInk,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  money(context, entry.total, symbol),
-                  style: const TextStyle(
-                    color: kWrappedInk,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
-                const SizedBox(width: 12),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -276,8 +276,9 @@ class _WrappedTile extends StatelessWidget {
         onTap: () => context.push(Routes.wrapped.route),
         child: Stack(
           children: [
+            // Flush with the top edge, clear of the rounded corner.
             const Positioned(
-              right: 0,
+              right: 28,
               top: 0,
               child: CheckerBlock(columns: 4, rows: 1, cell: 8),
             ),

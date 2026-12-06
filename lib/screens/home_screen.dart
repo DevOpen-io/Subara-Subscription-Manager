@@ -711,28 +711,28 @@ class _WrappedBanner extends StatelessWidget {
           child: Stack(
             children: [
               const Positioned.fill(child: _WrappedBannerArt()),
+              // Text on the left, art on the right: the shapes never sit
+              // under the title.
               Padding(
-                padding: const EdgeInsets.fromLTRB(72, 22, 72, 20),
+                padding: const EdgeInsets.fromLTRB(20, 20, 112, 20),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        'wrapped.banner_title'.tr(args: ['$year']),
-                        maxLines: 1,
-                        style: const TextStyle(
-                          color: kWrappedSurface,
-                          fontSize: 28,
-                          height: 1.05,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -1,
-                        ),
+                    Text(
+                      'wrapped.banner_title'.tr(args: ['$year']),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: kWrappedSurface,
+                        fontSize: 30,
+                        height: 1.02,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1.2,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'wrapped.banner_subtitle'.tr(),
-                      textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: kWrappedSurface,
                         fontSize: 14,
@@ -753,8 +753,9 @@ class _WrappedBanner extends StatelessWidget {
   }
 }
 
-/// Edge art for the banner: a spiky burst left, an outline flower and a
-/// checker corner right, a squiggle along the bottom. Static.
+/// Edge art for the banner, all on the right: a spiky violet burst, an
+/// outline flower, a squiggle and a checker patch kept clear of the rounded
+/// corner. Static.
 class _WrappedBannerArt extends StatelessWidget {
   const _WrappedBannerArt();
 
@@ -763,41 +764,41 @@ class _WrappedBannerArt extends StatelessWidget {
     return const Stack(
       children: [
         Positioned(
-          left: -46,
-          top: -30,
+          right: -34,
+          top: -28,
           child: Burst(
             color: kWrappedViolet,
-            size: 116,
+            size: 132,
             points: 16,
             depth: 0.34,
-            child: Burst(color: kWrappedLime, size: 46, points: 10, depth: 0.3),
+            child: Burst(color: kWrappedLime, size: 52, points: 10, depth: 0.3),
           ),
         ),
         Positioned(
-          left: -10,
-          bottom: 8,
-          child: Squiggle(
-            color: kWrappedSurface,
-            size: Size(64, 22),
-            stroke: 3,
-            waves: 2,
-          ),
-        ),
-        Positioned(
-          right: -26,
-          bottom: -26,
+          right: 52,
+          bottom: -34,
           child: Burst(
             color: kWrappedLime,
-            size: 104,
+            size: 96,
             points: 7,
             depth: 0.45,
             outline: true,
           ),
         ),
         Positioned(
-          right: 0,
-          top: 0,
-          child: CheckerBlock(columns: 3, rows: 2, cell: 12),
+          right: 18,
+          bottom: 52,
+          child: Squiggle(
+            color: kWrappedSurface,
+            size: Size(58, 20),
+            stroke: 3,
+            waves: 2,
+          ),
+        ),
+        Positioned(
+          right: 20,
+          bottom: 18,
+          child: CheckerBlock(columns: 3, rows: 2, cell: 10),
         ),
       ],
     );

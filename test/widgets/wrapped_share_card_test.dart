@@ -41,7 +41,7 @@ WrappedStats _stats() {
 
 Future<void> _pump(
   WidgetTester tester,
-  Future<void> Function(Uint8List png) onShare,
+  Future<void> Function(Uint8List png, Rect origin) onShare,
 ) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
@@ -98,10 +98,12 @@ void main() {
   testWidgets('share slide: amounts hidden by default, toggle shows them, '
       'share passes png bytes, failure shows snackbar', (tester) async {
     Uint8List? shared;
+    Rect? origin;
     var fail = false;
-    await _pump(tester, (png) async {
+    await _pump(tester, (png, at) async {
       if (fail) throw Exception('nope');
       shared = png;
+      origin = at;
     });
 
     // Amounts hidden by default.
@@ -136,6 +138,12 @@ void main() {
     await _share(tester);
     expect(shared, isNotNull);
     expect(shared!.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
+    // The 9:16 card at 3x: 1080x1920 (IHDR width and height, big-endian).
+    final header = ByteData.sublistView(shared!, 16, 24);
+    expect(header.getUint32(0), 1080);
+    expect(header.getUint32(4), 1920);
+    // The iPad popover anchors to the Share button.
+    expect(origin, tester.getRect(find.byKey(const Key('wrapped-share'))));
     expect(find.text('previous slide'), findsNothing);
 
     // Share failure shows a snackbar.

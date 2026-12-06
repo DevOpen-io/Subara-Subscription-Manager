@@ -411,7 +411,7 @@
 		"missing_rates": "{} hariç: kur girilmemiş",
 		"this_year": "Bu yıl {}",
 		"top_sub": "En büyük payı {} aldı",
-		"top_category": "{} kategorisi bütçenin %{} kadarını götürdü",
+		"top_category": "{} kategorisi bütçenin {} kadarını götürdü",
 		"peak_month": "En pahalı ayın: {}",
 		"peak_month_amount": "O ay {}",
 		"new_subs": {
@@ -471,6 +471,6 @@
 		"card_total": "Toplam harcama",
 		"card_monthly": "Aylık ortalama",
 		"card_store": "Subara, App Store ve Google Play'de",
-		"banner_subtitle": "Abonelik yılına bir dal"
+		"banner_subtitle": "Yılın aboneliklerine dal"
 	}
 }
