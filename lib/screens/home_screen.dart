@@ -20,6 +20,7 @@ import '../widgets/add_subs_dialog.dart';
 import '../widgets/brand_logo.dart';
 import '../widgets/status_picker.dart';
 import '../widgets/sub_zilla_app_bar.dart';
+import '../widgets/wrapped/wrapped_art.dart';
 
 class HomeScreen extends HookConsumerWidget {
   const HomeScreen({super.key});
@@ -689,64 +690,140 @@ class _MissingRatesNote extends StatelessWidget {
   }
 }
 
-/// Entry to the year-in-review story. Solid card, one coral accent.
+/// Entry to the year-in-review story: a loud poster card in Wrapped's
+/// colours (the rest of the app stays calm).
 class _WrappedBanner extends StatelessWidget {
   const _WrappedBanner({required this.year});
 
   final int year;
 
-  static const _accent = Color(0xFFD83434);
-
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Material(
         key: const Key('wrapped-banner'),
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        color: kWrappedCoral,
+        borderRadius: BorderRadius.circular(20),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => context.push(Routes.wrapped.route),
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                const SizedBox(width: 4, child: ColoredBox(color: _accent)),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'wrapped.banner_title'.tr(args: ['$year']),
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+          child: Stack(
+            children: [
+              const Positioned.fill(child: _WrappedBannerArt()),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(72, 22, 72, 20),
+                child: Column(
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'wrapped.banner_title'.tr(args: ['$year']),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: kWrappedSurface,
+                          fontSize: 28,
+                          height: 1.05,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -1,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'wrapped.banner_cta'.tr(),
-                          style: textTheme.bodySmall?.copyWith(
-                            color: _accent,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'wrapped.banner_subtitle'.tr(),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: kWrappedSurface,
+                        fontSize: 14,
+                        height: 1.25,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    _WrappedCta(label: 'wrapped.banner_cta'.tr()),
+                  ],
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(right: 12),
-                  child: Icon(Icons.chevron_right, color: _accent),
-                ),
-              ],
-            ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Edge art for the banner: a spiky burst left, an outline flower and a
+/// checker corner right, a squiggle along the bottom. Static.
+class _WrappedBannerArt extends StatelessWidget {
+  const _WrappedBannerArt();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Stack(
+      children: [
+        Positioned(
+          left: -46,
+          top: -30,
+          child: Burst(
+            color: kWrappedViolet,
+            size: 116,
+            points: 16,
+            depth: 0.34,
+            child: Burst(color: kWrappedLime, size: 46, points: 10, depth: 0.3),
+          ),
+        ),
+        Positioned(
+          left: -10,
+          bottom: 8,
+          child: Squiggle(
+            color: kWrappedSurface,
+            size: Size(64, 22),
+            stroke: 3,
+            waves: 2,
+          ),
+        ),
+        Positioned(
+          right: -26,
+          bottom: -26,
+          child: Burst(
+            color: kWrappedLime,
+            size: 104,
+            points: 7,
+            depth: 0.45,
+            outline: true,
+          ),
+        ),
+        Positioned(
+          right: 0,
+          top: 0,
+          child: CheckerBlock(columns: 3, rows: 2, cell: 12),
+        ),
+      ],
+    );
+  }
+}
+
+class _WrappedCta extends StatelessWidget {
+  const _WrappedCta({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const ShapeDecoration(
+        color: kWrappedSurface,
+        shape: StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: kWrappedInk,
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),

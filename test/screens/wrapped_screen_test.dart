@@ -30,19 +30,19 @@ SubSlice _sub(String id, String name, {SubStatus? status}) => SubSlice(
   cancelledAt: status == SubStatus.cancelled ? DateTime(2026, 6) : null,
 );
 
-WrappedStats _stats({bool extras = true}) {
+WrappedStats _stats({bool extras = true, bool single = false}) {
   final netflix = _sub('n', 'Netflix');
   final gym = _sub('g', 'Gym', status: SubStatus.cancelled);
   final top = WrappedSubTotal(sub: netflix, total: 165);
   return WrappedStats(
     year: 2026,
     total: 240,
-    subCount: 2,
+    subCount: single ? 1 : 2,
     monthlyAvg: 21.8,
     topSub: top,
     subTotals: [
       top,
-      WrappedSubTotal(sub: gym, total: 75),
+      if (!single) WrappedSubTotal(sub: gym, total: 75),
     ],
     categories: const [
       WrappedCategoryShare(category: 'Streaming', total: 165, share: 0.69),
@@ -178,6 +178,7 @@ void main() {
     expect(full, [
       IntroSlide,
       TotalSlide,
+      TopSubsSlide,
       TopSubSlide,
       TopCategorySlide,
       PeakMonthSlide,
@@ -188,7 +189,8 @@ void main() {
       ShareSlide,
     ]);
 
-    final lean = wrappedSlides(_stats(extras: false), '₺');
+    // Top 5 needs at least two subs with spending.
+    final lean = wrappedSlides(_stats(extras: false, single: true), '₺');
     expect(lean.map((w) => w.runtimeType), [
       IntroSlide,
       TotalSlide,
@@ -292,13 +294,19 @@ void main() {
     await tester.tapAt(_right);
     await tester.pump();
     expect(find.byType(TotalSlide), findsOneWidget);
+    // The total counts up and lands on the exact formatted amount.
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('₺240'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('₺240'), findsOneWidget);
     await tester.tapAt(_left);
     await tester.pump();
     expect(find.byType(IntroSlide), findsOneWidget);
 
-    for (var i = 0; i < 8; i++) {
+    for (var i = 0; i < 9; i++) {
       await tester.tapAt(_right);
       await tester.pump();
+      if (i == 1) expect(find.byType(TopSubsSlide), findsOneWidget);
       await tester.pump(const Duration(seconds: 1));
       expect(tester.takeException(), isNull);
     }

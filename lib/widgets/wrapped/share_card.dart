@@ -77,78 +77,83 @@ class ShareSlide extends HookWidget {
       }
     }
 
-    return ColoredBox(
-      color: kWrappedSurface,
-      child: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.3,
-        child: SafeArea(
-          child: Padding(
-            // Top inset clears the progress bars and close button.
-            padding: const EdgeInsets.fromLTRB(24, 60, 24, 16),
-            child: Column(
-              children: [
-                Expanded(
-                  child: Center(
-                    // The hairline frames the preview on the same-colored
-                    // slide; it sits outside the boundary, so not in the PNG.
-                    child: DecoratedBox(
-                      position: DecorationPosition.foreground,
-                      decoration: BoxDecoration(
-                        border: Border.all(color: _track),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(20),
-                        child: FittedBox(
-                          child: RepaintBoundary(
-                            key: cardKey,
-                            child: ShareCard(
-                              stats: stats,
-                              symbol: symbol,
-                              showAmounts: showAmounts.value,
+    return Stack(
+      children: [
+        const Positioned.fill(child: _Blobs(pair: WrappedPair.coral, seed: 2)),
+        Positioned.fill(
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: SafeArea(
+              child: Padding(
+                // Top inset clears the progress bars and close button.
+                padding: const EdgeInsets.fromLTRB(24, 60, 24, 16),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Center(
+                        child: DecoratedBox(
+                          position: DecorationPosition.foreground,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: _track),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: FittedBox(
+                              child: RepaintBoundary(
+                                key: cardKey,
+                                child: ShareCard(
+                                  stats: stats,
+                                  symbol: symbol,
+                                  showAmounts: showAmounts.value,
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _AmountsToggle(
-                  value: showAmounts.value,
-                  onChanged: (v) => showAmounts.value = v,
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  // Builder: the share popover anchors to the button (iPad).
-                  child: Builder(
-                    builder: (buttonContext) => FilledButton.icon(
-                      key: const Key('wrapped-share'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: kCoralAccent,
-                        foregroundColor: kWrappedInk,
-                        textStyle: Theme.of(context).textTheme.labelLarge
-                            ?.copyWith(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                            ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                    const SizedBox(height: 10),
+                    _AmountsToggle(
+                      value: showAmounts.value,
+                      onChanged: (v) => showAmounts.value = v,
+                    ),
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      // Builder: the share popover anchors to the button
+                      // (iPad).
+                      child: Builder(
+                        builder: (buttonContext) => FilledButton.icon(
+                          key: const Key('wrapped-share'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: kCoralAccent,
+                            foregroundColor: kWrappedInk,
+                            // 18pt heavy: large text, so the brand coral
+                            // passes contrast with the light label.
+                            textStyle: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                            shape: const StadiumBorder(),
+                          ),
+                          onPressed: busy.value
+                              ? null
+                              : () => share(buttonContext),
+                          icon: const Icon(Icons.ios_share_rounded),
+                          label: Text('wrapped.share'.tr()),
                         ),
                       ),
-                      onPressed: busy.value ? null : () => share(buttonContext),
-                      icon: const Icon(Icons.ios_share_rounded),
-                      label: Text('wrapped.share'.tr()),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -179,7 +184,7 @@ class _AmountsToggle extends StatelessWidget {
                     style: const TextStyle(
                       color: kWrappedInk,
                       fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -199,8 +204,10 @@ class _AmountsToggle extends StatelessWidget {
   }
 }
 
-/// The shared image: a fixed 360×640 (9:16) card, captured at 3× for a
-/// 1080×1920 PNG. Amounts are left out unless [showAmounts].
+/// The shared image, laid out like Spotify's summary cards: liquid art with
+/// the top logos above, a dark stats panel below. A fixed 360×640 (9:16)
+/// card, captured at 3× for a 1080×1920 PNG. Nothing in it animates, so the
+/// capture is deterministic. Amounts are left out unless [showAmounts].
 class ShareCard extends StatelessWidget {
   const ShareCard({
     super.key,
@@ -210,6 +217,9 @@ class ShareCard extends StatelessWidget {
   });
 
   static const size = Size(360, 640);
+  static const _artHeight = 268.0;
+  static const _pair = WrappedPair.coral;
+  static const _panel = Color(0xFF221C1D);
 
   final WrappedStats stats;
   final String symbol;
@@ -218,113 +228,95 @@ class ShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final persona = 'wrapped.persona.${stats.persona.name}';
-    final sub = stats.topSub.sub;
-    final category = stats.categories.firstOrNull;
-    // The image must look the same on every phone: no text scaling, and a
-    // fixed width for [_Headline]'s narrow-screen shrink.
+    final subs = [for (final t in stats.subTotals.take(5)) t.sub.name];
+    final categories = [for (final c in stats.categories.take(3)) c.category];
+    // The image must look the same on every phone: no text scaling, no
+    // animations, and a fixed width for the narrow-screen type shrink.
     return MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(size: size, textScaler: TextScaler.noScaling),
+      data: MediaQuery.of(context).copyWith(
+        size: size,
+        textScaler: TextScaler.noScaling,
+        disableAnimations: true,
+      ),
       child: SizedBox.fromSize(
         size: size,
-        child: ColoredBox(
-          color: kWrappedSurface,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(28, 32, 28, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Detail(
-                  '${'settings.app_name'.tr()} · ${stats.year}',
-                  color: kWrappedMuted,
-                ),
-                const Spacer(flex: 3),
-                Text(
-                  'wrapped.persona_label'.tr(),
-                  style: const TextStyle(
-                    color: kWrappedMuted,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    '$persona.title'.tr(),
-                    maxLines: 1,
-                    style: const TextStyle(
-                      color: kCoralAccent,
-                      fontSize: 46,
-                      height: 1.05,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1.2,
+        child: Material(
+          color: _panel,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: _artHeight,
+                child: Stack(
+                  children: [
+                    // No animation: a fixed frame of the art.
+                    const Positioned.fill(
+                      child: LiquidBlobs(
+                        pair: _pair,
+                        psychedelic: true,
+                        phase: 0.15,
+                        seed: 1,
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  '$persona.tagline'.tr(),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: kWrappedInk,
-                    fontSize: 17,
-                    height: 1.3,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const Spacer(flex: 2),
-                const _Rule(),
-                _Fact(
-                  lead: _LogoTile(sub: sub, size: _Fact.leadSize),
-                  text: 'wrapped.top_sub'.tr(args: [_em(sub.name)]),
-                ),
-                if (category != null)
-                  _Fact(
-                    lead: _ShareRing(share: category.share),
-                    text: 'wrapped.top_category'.tr(
-                      args: [
-                        _em(category.category),
-                        _em((category.share * 100).round()),
-                      ],
+                    Positioned.fill(
+                      child: _LogoCollage(
+                        subs: [for (final t in stats.subTotals.take(3)) t.sub],
+                      ),
                     ),
-                  ),
-                _Fact(
-                  lead: const _FactIcon(Icons.receipt_long_rounded),
-                  text: showAmounts
-                      ? 'wrapped.total'.plural(
-                          stats.subCount,
-                          args: [
-                            _em(_money(context, stats.total, symbol)),
-                            _em(stats.subCount),
-                          ],
-                        )
-                      : 'wrapped.card_subs'.plural(
-                          stats.subCount,
-                          args: [_em(stats.subCount)],
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 22, 24, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _StatRow(
+                        left: _CardStat(
+                          label: 'wrapped.card_top_subs'.tr(),
+                          child: _RankedNames(names: subs),
                         ),
-                  detail: showAmounts
-                      ? 'wrapped.monthly_avg'.tr(
-                          args: [_money(context, stats.monthlyAvg, symbol)],
-                        )
-                      : null,
-                ),
-                const _Rule(),
-                const Spacer(),
-                Text(
-                  'wrapped.made_with'.tr(args: ['settings.app_name'.tr()]),
-                  style: const TextStyle(
-                    color: kWrappedMuted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.2,
+                        right: _CardStat(
+                          label: 'wrapped.card_top_categories'.tr(),
+                          child: _RankedNames(names: categories),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      _StatRow(
+                        left: _CardStat(
+                          label: 'wrapped.card_persona'.tr(),
+                          child: _CardValue('$persona.title'.tr()),
+                        ),
+                        right: _CardStat(
+                          label: 'wrapped.card_subs_count'.tr(),
+                          child: _CardValue('${stats.subCount}'),
+                        ),
+                      ),
+                      if (showAmounts) ...[
+                        const SizedBox(height: 14),
+                        _StatRow(
+                          left: _CardStat(
+                            label: 'wrapped.card_total'.tr(),
+                            child: _CardValue(
+                              _money(context, stats.total, symbol),
+                            ),
+                          ),
+                          right: _CardStat(
+                            label: 'wrapped.card_monthly'.tr(),
+                            child: _CardValue(
+                              _money(context, stats.monthlyAvg, symbol),
+                            ),
+                          ),
+                        ),
+                      ],
+                      const Spacer(),
+                      const _CardFooter(),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -332,102 +324,197 @@ class ShareCard extends StatelessWidget {
   }
 }
 
-class _Rule extends StatelessWidget {
-  const _Rule();
+/// The top logos, tilted and overlapping, on the card's art.
+class _LogoCollage extends StatelessWidget {
+  const _LogoCollage({required this.subs});
 
-  @override
-  Widget build(BuildContext context) => const SizedBox(
-    height: 1,
-    width: double.infinity,
-    child: ColoredBox(color: _track),
-  );
-}
+  static const _tile = 112.0;
+  static const _spots = [
+    (Alignment(-0.05, -0.1), -0.06),
+    (Alignment(-0.78, 0.55), -0.16),
+    (Alignment(0.74, 0.5), 0.13),
+  ];
 
-/// One line of the card: a 36pt visual and a sentence with its key value in
-/// the accent.
-class _Fact extends StatelessWidget {
-  const _Fact({required this.lead, required this.text, this.detail});
-
-  static const leadSize = 36.0;
-
-  final Widget lead;
-  final String text;
-  final String? detail;
+  final List<SubSlice> subs;
 
   @override
   Widget build(BuildContext context) {
-    final detail = this.detail;
+    // Paint the leader last so it sits on top.
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          SizedBox.square(
-            dimension: leadSize,
-            child: Center(child: lead),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Headline(text, accent: kCoralAccent, size: 18),
-                if (detail != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    detail,
-                    style: const TextStyle(
-                      color: kWrappedMuted,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
+      padding: const EdgeInsets.fromLTRB(28, 28, 28, 20),
+      child: Stack(
+        children: List.generate(subs.length, (j) {
+          final i = subs.length - 1 - j;
+          final (align, tilt) = _spots[i];
+          return Align(
+            alignment: subs.length == 1 ? Alignment.center : align,
+            child: Transform.rotate(
+              angle: tilt,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(_tile * 0.24),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x55000000),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
                     ),
-                  ),
-                ],
-              ],
+                  ],
+                ),
+                child: _LogoTile(
+                  sub: subs[i],
+                  size: i == 0 ? _tile : _tile * 0.8,
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _StatRow extends StatelessWidget {
+  const _StatRow({required this.left, required this.right});
+
+  final Widget left;
+  final Widget right;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 16),
+        Expanded(child: right),
+      ],
+    );
+  }
+}
+
+/// Tiny muted label over a bold value, as on Spotify's cards.
+class _CardStat extends StatelessWidget {
+  const _CardStat({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: kWrappedMuted,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 4),
+        child,
+      ],
+    );
+  }
+}
+
+class _CardValue extends StatelessWidget {
+  const _CardValue(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(
+        text,
+        maxLines: 1,
+        style: TextStyle(
+          color: ShareCard._pair.light,
+          fontSize: 24,
+          height: 1.15,
+          fontWeight: FontWeight.w900,
+          letterSpacing: -0.6,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+}
+
+/// "1 Netflix", "2 Spotify", … one line each.
+class _RankedNames extends StatelessWidget {
+  const _RankedNames({required this.names});
+
+  static const _line = 20.0;
+
+  final List<String> names;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: _line * names.length,
+      child: ListView.builder(
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        itemExtent: _line,
+        itemCount: names.length,
+        itemBuilder: (context, i) => Text(
+          '${i + 1}  ${names[i]}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: ShareCard._pair.light,
+            fontSize: 15,
+            height: 1.3,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CardFooter extends StatelessWidget {
+  const _CardFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const SubaraMark(size: 26),
+        const SizedBox(width: 8),
+        Text(
+          'settings.app_name'.tr(),
+          style: const TextStyle(
+            color: kWrappedInk,
+            fontSize: 17,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.4,
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Text(
+            'wrapped.card_store'.tr(),
+            textAlign: TextAlign.end,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: ShareCard._pair.light,
+              fontSize: 11,
+              height: 1.25,
+              fontWeight: FontWeight.w800,
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FactIcon extends StatelessWidget {
-  const _FactIcon(this.icon);
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: kCoralAccent.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(_Fact.leadSize * 0.28),
-      ),
-      child: SizedBox.square(
-        dimension: _Fact.leadSize,
-        child: Icon(icon, size: 20, color: kCoralAccent),
-      ),
-    );
-  }
-}
-
-/// The top category's slice of the year as a ring.
-class _ShareRing extends StatelessWidget {
-  const _ShareRing({required this.share});
-
-  final double share;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: _Fact.leadSize - 6,
-      child: CircularProgressIndicator(
-        value: share.clamp(0.0, 1.0),
-        strokeWidth: 5,
-        strokeCap: StrokeCap.round,
-        color: kCoralAccent,
-        backgroundColor: _track,
-      ),
+        ),
+      ],
     );
   }
 }

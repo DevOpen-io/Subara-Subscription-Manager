@@ -109,6 +109,12 @@ void main() {
     expect(find.text('The Streamer'), findsOneWidget);
     expect(find.textContaining('Netflix', findRichText: true), findsWidgets);
     expect(_total, findsNothing);
+    // Privacy: no amount at all on the card, not just the total.
+    final cardTexts = find.descendant(
+      of: find.byType(ShareCard),
+      matching: find.textContaining('₺', findRichText: true),
+    );
+    expect(cardTexts, findsNothing);
 
     // Toggle shows amounts; the player does not navigate.
     await tester.tap(find.byKey(const Key('wrapped-amounts')));

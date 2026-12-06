@@ -402,6 +402,11 @@
 			"one": "You spent {} on {} subscription",
 			"other": "You spent {} on {} subscriptions"
 		},
+		"total_lead": "You spent",
+		"total_subs": {
+			"one": "on {} subscription",
+			"other": "on {} subscriptions"
+		},
 		"monthly_avg": "That's {} a month on average",
 		"missing_rates": "Leaves out {}: no exchange rate set",
 		"this_year": "{} this year",
@@ -450,16 +455,22 @@
 				"tagline": "A little of everything, too much of nothing."
 			}
 		},
-		"banner_title": "Your {} Wrapped is ready",
-		"banner_cta": "See your year",
+		"banner_title": "Your {} Wrapped",
+		"banner_cta": "Let's go",
 		"share": "Share",
 		"show_amounts": "Show amounts",
-		"made_with": "Made with {}",
 		"share_failed": "Couldn't create the image. Try again.",
-		"card_subs": {
-			"one": "{} subscription on the books",
-			"other": "{} subscriptions on the books"
-		},
-		"share_text": "My year in subscriptions, made with Subara\nApp Store: {}\nGoogle Play: {}"
+		"share_text": "My year in subscriptions, made with Subara\nApp Store: {}\nGoogle Play: {}",
+		"top_subs_title": "Your top subscriptions",
+		"top_sub_share": "{}% of your year",
+		"saved_label": "Back in your pocket",
+		"card_top_subs": "Top subscriptions",
+		"card_top_categories": "Top categories",
+		"card_persona": "Personality",
+		"card_subs_count": "Subscriptions",
+		"card_total": "Total spent",
+		"card_monthly": "Monthly average",
+		"card_store": "Get Subara on App Store & Google Play",
+		"banner_subtitle": "Dive into your year in subscriptions"
 	}
 }

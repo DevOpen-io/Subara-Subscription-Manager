@@ -20,6 +20,20 @@ class WrappedScreen extends HookConsumerWidget {
       settingsControllerProvider.select((s) => s.value?.currency.symbol ?? ''),
     );
     final year = stats?.year;
+    // One slow loop shared by every slide's background; still when the
+    // user asked for less motion.
+    final ambient = useAnimationController(
+      duration: const Duration(seconds: 12),
+    );
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    useEffect(() {
+      if (reduceMotion || year == null) {
+        ambient.stop();
+      } else {
+        ambient.repeat();
+      }
+      return null;
+    }, [reduceMotion, year]);
 
     useEffect(() {
       // Post-frame: providers can't be modified (nor routes popped) mid-build.
@@ -43,7 +57,10 @@ class WrappedScreen extends HookConsumerWidget {
           backgroundColor: kWrappedSurface,
           body: stats == null
               ? const SizedBox.shrink()
-              : StoryPlayer(slides: wrappedSlides(stats, symbol)),
+              : WrappedAmbient(
+                  animation: ambient,
+                  child: StoryPlayer(slides: wrappedSlides(stats, symbol)),
+                ),
         ),
       ),
     );

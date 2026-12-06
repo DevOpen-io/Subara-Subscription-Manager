@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Off-white used for the player chrome and slide text.
-const kWrappedInk = Color(0xFFF5F0EE);
+import 'wrapped_art.dart';
 
 /// Full-screen story: tap the left third to go back, anywhere else to go
 /// forward, long-press to pause. Each slide advances after [perSlide] unless
@@ -117,6 +116,25 @@ class _StoryPlayerState extends State<StoryPlayer>
               physics: const NeverScrollableScrollPhysics(),
               itemCount: widget.slides.length,
               itemBuilder: (context, i) => widget.slides[i],
+            ),
+          ),
+        ),
+        // Keeps the light chrome legible on flat, bright slides.
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          // Covers the chrome below the notch too.
+          height: MediaQuery.paddingOf(context).top + 100,
+          child: const IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x66000000), Color(0x00000000)],
+                ),
+              ),
             ),
           ),
         ),

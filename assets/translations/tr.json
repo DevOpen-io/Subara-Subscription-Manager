@@ -402,6 +402,11 @@
 			"one": "{} harcadın, {} aboneliğe.",
 			"other": "{} harcadın, {} farklı aboneliğe."
 		},
+		"total_lead": "Bu yıl harcadığın",
+		"total_subs": {
+			"one": "{} abonelik için",
+			"other": "{} farklı abonelik için"
+		},
 		"monthly_avg": "Ayda ortalama {}",
 		"missing_rates": "{} hariç: kur girilmemiş",
 		"this_year": "Bu yıl {}",
@@ -450,16 +455,22 @@
 				"tagline": "Her şeyden biraz, hiçbirinden fazla değil."
 			}
 		},
-		"banner_title": "{} özetin hazır",
-		"banner_cta": "Yılına göz at",
+		"banner_title": "{} Özetin",
+		"banner_cta": "Hadi bakalım",
 		"share": "Paylaş",
 		"show_amounts": "Tutarları göster",
-		"made_with": "{} ile hazırlandı",
 		"share_failed": "Görsel oluşturulamadı. Tekrar dene.",
-		"card_subs": {
-			"one": "Takipte {} abonelik",
-			"other": "Takipte {} abonelik"
-		},
-		"share_text": "Abonelik yılım, Subara ile hazırlandı\nApp Store: {}\nGoogle Play: {}"
+		"share_text": "Abonelik yılım, Subara ile hazırlandı\nApp Store: {}\nGoogle Play: {}",
+		"top_subs_title": "En çok harcadıkların",
+		"top_sub_share": "Yılın %{} kadarı",
+		"saved_label": "Cebinde kalan",
+		"card_top_subs": "En çok harcadıkların",
+		"card_top_categories": "Öne çıkan kategoriler",
+		"card_persona": "Karakter",
+		"card_subs_count": "Abonelik",
+		"card_total": "Toplam harcama",
+		"card_monthly": "Aylık ortalama",
+		"card_store": "Subara, App Store ve Google Play'de",
+		"banner_subtitle": "Abonelik yılına bir dal"
 	}
 }
