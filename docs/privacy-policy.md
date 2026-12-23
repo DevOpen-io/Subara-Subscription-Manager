@@ -1,7 +1,7 @@
 # Privacy Policy for Subara
 
-Effective date: March 15, 2026
-Last updated: March 15, 2026
+Effective date: December 23, 2026
+Last updated: December 23, 2026
 
 This Privacy Policy explains how Subara ("the App") processes information when you use the app.
 
@@ -29,10 +29,7 @@ Used for app features:
 - Local notification scheduling data (to remind you about due subscriptions)
 - Exported backup files you choose to create (JSON)
 
-### C. Optional third-party transfer (Gravatar)
-If you choose to use the **Connect Gravatar** feature, the app sends a hash of your email address to Gravatar to retrieve your avatar image. This transfer is optional and user-initiated.
-
-### D. What we do not currently do
+### C. What we do not currently do
 Based on the current app implementation, we do **not** run our own backend account service and we do **not** include analytics SDKs or crash-reporting SDKs in the app at this time.
 
 ## 3) How We Use Information
@@ -42,14 +39,13 @@ We process information to:
 - Save your preferences and profile settings
 - Create and import/export local backups on your request
 - Send local reminder notifications
-- Retrieve an avatar from Gravatar only when you request it
 
 ## 4) Legal Bases (GDPR)
 
 Where GDPR applies, legal bases may include:
 - **Performance of a contract**: providing app features you request
 - **Legitimate interests**: maintaining app functionality and reliability
-- **Consent**: when you choose optional features (for example Gravatar)
+- **Consent**: when you choose optional features
 - **Legal obligations**: if required by applicable law
 
 ## 5) Data Sharing and Disclosure
@@ -59,13 +55,12 @@ We do not sell your personal information.
 We do not share your in-app subscription database with our own servers because the app is local-first.
 
 Limited sharing can occur when:
-- You use optional third-party features (for example Gravatar)
 - You explicitly export/share files from your device
 - Distribution platforms (for example Apple App Store / Google Play) process app distribution and related operational data under their own policies
 
 ## 6) International Data Transfers
 
-If you use optional third-party services (such as Gravatar), data may be processed outside your country, including in jurisdictions that may have different data protection rules.
+If you use optional third-party services, data may be processed outside your country, including in jurisdictions that may have different data protection rules.
 
 ## 7) Data Retention
 
@@ -94,7 +89,6 @@ For California residents, this section supplements the rest of this Privacy Poli
 
 ### Categories of personal information (collected/processed)
 - Identifiers (for example email, if entered)
-- Internet/electronic activity related to optional third-party requests (for example optional Gravatar request)
 - User-generated content (subscription records and profile details)
 
 ### Purposes
